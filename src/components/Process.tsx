@@ -48,7 +48,7 @@ export function Process({ steps }: { steps: { key: string; label: string }[] }) 
           </a>
         </div>
       </div>
-      <div className="stages" ref={list}>
+      <div className="stages" ref={list} data-lenis-prevent>
         {steps.map((s, k) => (
           <button key={s.key} type="button" className="phase" aria-pressed={k === i} onClick={() => select(k)}>
             <small>{pad(k + 1)}</small> <span>{s.label}</span> <ArrowUpRight />

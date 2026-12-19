@@ -6,6 +6,8 @@ import { UIProvider } from "@/components/ui";
 import { Dialogs } from "@/components/Dialogs";
 import { Floating, Footer, Header, Toast } from "@/components/Chrome";
 import { RevealObserver } from "@/components/Reveal";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { AosInit } from "@/components/AosInit";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -24,6 +26,7 @@ export default async function LocaleLayout({
 
   return (
     <UIProvider locale={locale}>
+      <div id="top" />
       <Header brand={BRAND} cats={cats.data} />
       <main id="main">{children}</main>
       <Footer brand={BRAND} contact={contact} cats={cats.data} />
@@ -31,6 +34,8 @@ export default async function LocaleLayout({
       <Dialogs />
       <Toast />
       <RevealObserver />
+      <SmoothScroll />
+      <AosInit />
     </UIProvider>
   );
 }

@@ -86,6 +86,7 @@ export function Modal({
     <dialog
       ref={ref}
       className={`modal ${className}`}
+      data-lenis-prevent
       aria-label={label}
       onClose={onClose}
       onClick={(e) => {

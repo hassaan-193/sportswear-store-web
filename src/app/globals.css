@@ -27,7 +27,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Smooth scrolling is handled by Lenis (SmoothScroll.tsx). */
 body {
   margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-b); line-height: 1.55;
   -webkit-font-smoothing: antialiased; transition: background 0.4s var(--ease), color 0.4s var(--ease);
@@ -184,9 +184,7 @@ button { cursor: pointer; }
 .usp b { color: var(--accent-text); font-family: var(--font-d); font-size: 1.4rem; }
 .usp-n { position: absolute; right: 14px; top: 8px; font-family: var(--font-d); color: var(--line); font-size: 2rem; font-weight: 800; }
 
-/* Reveal: one easing, 800 ms. Uses `translate` so hover transforms stay free. */
-.js .reveal { opacity: 0; translate: 0 25px; clip-path: inset(0 0 10% 0); transition: opacity 0.8s var(--ease) var(--d, 0ms), translate 0.8s var(--ease) var(--d, 0ms), clip-path 0.8s var(--ease) var(--d, 0ms); }
-.js .reveal.in { opacity: 1; translate: 0 0; clip-path: inset(-60px); }
+/* Scroll reveals are handled by AOS (AosInit.tsx). */
 
 /* Explore */
 .explore-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
@@ -414,7 +412,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation-duration: 36s !important; animation-delay: 0ms !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  .js .reveal { opacity: 1; translate: none; clip-path: none; }
+  .reveal { opacity: 1; translate: none; clip-path: none; }
 }
 
 /* Small fixes */

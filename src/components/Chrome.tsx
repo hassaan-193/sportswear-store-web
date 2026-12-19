@@ -8,63 +8,8 @@ import { useQuote, useSaved } from "@/lib/store";
 import type { Cat, Contact } from "@/lib/types";
 import { useUI } from "./ui";
 import { Piece } from "./Piece";
-import { Arrow, ArrowUpRight, Bolt, Caret, Chat, Globe, Grid, Heart, Home as HomeIcon, List, Menu, Moon, Search, Sun, Wa, Close, Doc, Ruler, TypeIcon, Cube, Palette, Lines } from "./Icons";
-
-type Mode = "light" | "dark" | "system";
-const THEME_KEY = "sw.appearance";
-
-function applyTheme(mode: Mode) {
-  const dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0a0d12" : "#f4f6fa");
-}
-
-function ThemeMenu({ locale }: { locale: Locale }) {
-  const [mode, setMode] = useState<Mode>("system");
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => (localStorage.getItem(THEME_KEY) ?? "system") === "system" && applyTheme("system");
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  const pick = (m: Mode) => {
-    setMode(m);
-    localStorage.setItem(THEME_KEY, m);
-    applyTheme(m);
-    setOpen(false);
-  };
-
-  return (
-    <div className="menu-wrap">
-      <button
-        className="icon-btn"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={t(locale, "theme")}
-        onClick={() => {
-          // Read the saved mode when the menu opens, so nothing needs to run on mount.
-          setMode((localStorage.getItem(THEME_KEY) as Mode | null) ?? "system");
-          setOpen((o) => !o);
-        }}
-      >
-        <span className="i-sun"><Sun /></span>
-        <span className="i-moon"><Moon /></span>
-      </button>
-      {open && (
-        <div className="pop-menu" role="menu">
-          {(["light", "dark", "system"] as Mode[]).map((m) => (
-            <button key={m} role="menuitemradio" aria-checked={mode === m} className={mode === m ? "on" : ""} onClick={() => pick(m)}>
-              {t(locale, m)}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+import { FootMark } from "./FootMark";
+import { Arrow, ArrowUpRight, Caret, Chat, Globe, Grid, Heart, Home as HomeIcon, List, Menu, Search, Wa, Close, Doc, Ruler, TypeIcon, Cube, Palette, Lines } from "./Icons";
 
 function LanguageMenu({ locale }: { locale: Locale }) {
   const path = usePathname() || "/";
@@ -119,7 +64,7 @@ function CatalogueMenu({ cats, locale }: { cats: Cat[]; locale: Locale }) {
       <Link href={hrefFor(locale, "/products")} className={open ? "on" : ""} aria-expanded={open} aria-haspopup="true">
         {t(locale, "catalogue")} <Caret />
       </Link>
-      <div className="mega-panel" aria-hidden={!open}>
+      <div className="mega-panel" aria-hidden={!open} data-lenis-prevent>
         <div className="mega-tops">
           <Link href={hrefFor(locale, "/products")} className="mega-all">
             <Grid /> <span>{t(locale, "viewAll")}</span> <small>{total}</small>
@@ -204,9 +149,16 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
     <>
       <header className={`site-header ${stuck ? "stuck" : ""}`}>
         <a className="skip" href="#main">{t(locale, "skip")}</a>
+        <div className="top-strip">
+          <p className="mono">{t(locale, "heroA")} {t(locale, "heroB")}</p>
+          <Link className="announce" href={hrefFor(locale, "/contact-us#inquiry")}>
+            <span>{t(locale, "freeDesign")}</span> <ArrowUpRight />
+          </Link>
+          <LanguageMenu locale={locale} />
+        </div>
         <div className="header-row">
           <Link href={hrefFor(locale)} className="logo" aria-label={brand}>
-            <Bolt /> <span>{brand}</span>
+            <span>{brand}</span>
           </Link>
 
           <nav className="nav" aria-label="Main">
@@ -240,18 +192,12 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
               <Heart />
               {saved > 0 && <b className="badge">{saved}</b>}
             </button>
-            <button className="icon-btn badge-wrap hide-sm" onClick={() => setPanel("quote")} aria-label={t(locale, "quote")}>
-              <List />
-              {quote > 0 && <b className="badge">{quote}</b>}
-            </button>
             <button className="icon-btn" onClick={() => setPanel("search")} aria-label={t(locale, "search")}>
               <Search />
             </button>
-            <ThemeMenu locale={locale} />
-            <LanguageMenu locale={locale} />
-            <Link className="btn sm hide-sm" href={hrefFor(locale, "/contact-us#inquiry")}>
-              {t(locale, "freeDesign")} <ArrowUpRight />
-            </Link>
+            <button className="count-btn hide-sm" onClick={() => setPanel("quote")} aria-label={t(locale, "quote")}>
+              <span>{quote}</span>
+            </button>
             <button className="icon-btn only-sm" onClick={() => setPanel("menu")} aria-label={t(locale, "menu")}>
               <Menu />
             </button>
@@ -259,7 +205,7 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
         </div>
 
         {panel === "menu" && (
-          <div className="drawer" role="dialog" aria-label={t(locale, "menu")}>
+          <div className="drawer" data-lenis-prevent role="dialog" aria-label={t(locale, "menu")}>
             <button className="icon-btn close" onClick={() => setPanel(null)} aria-label={t(locale, "close")}>
               <Close />
             </button>
@@ -344,33 +290,39 @@ export function Footer({ brand, contact, cats }: { brand: string; contact: Conta
   const wa = `https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`;
   return (
     <footer className="site-footer">
-      <div className="wrap">
-        <section className="docs-panel" aria-label={t(locale, "supplierDocs")}>
-          <h2>{t(locale, "supplierDocs")}</h2>
-          {DOCS.map((d) => (
-            <a key={d.key} href={d.href} target="_blank" rel="noopener" className="doc">
-              <span className="doc-logo" style={{ backgroundImage: `url(${d.logo})` }} aria-hidden="true" />
-              <span className="doc-name">{t(locale, d.key)} <ArrowUpRight /></span>
-            </a>
-          ))}
-        </section>
-        <div className="foot-grid">
-          <div className="foot-brand">
-            <p className="logo big"><Bolt /> <span>{brand}</span></p>
-            <address>
-              <span>{contact.address}</span>
-              <a href={`mailto:${contact.email}`}>{contact.email}</a>
-              <a href={wa} target="_blank" rel="noopener">{contact.phones[0]} · WhatsApp</a>
-              {contact.phones.length > 0 && (
-                <span className="phones">
-                  {contact.phones.map((p) => (
-                    <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>
-                  ))}
-                </span>
-              )}
-            </address>
+      <div className="foot-top">
+        <div className="foot-signup">
+          <div>
+            <h2>{t(locale, "freeDesign")}</h2>
+            <p>{t(locale, "freeDesignText")}</p>
+            <Link className="pill-lg solid" href={hrefFor(locale, "/contact-us#inquiry")}>{t(locale, "contact")}</Link>
           </div>
-          <nav aria-label={t(locale, "catalogue")}>
+          <div className="blue">
+            <h2>{t(locale, "supplierDocs").replace(/\.$/, "")}</h2>
+            <ul className="foot-docs">
+              {DOCS.map((d) => (
+                <li key={d.key}>
+                  <a href={d.href} target="_blank" rel="noopener">{t(locale, d.key)} <ArrowUpRight /></a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="foot-stores">
+          <div>
+            <h2>{t(locale, "locations")}</h2>
+            <ul>
+              <li><Link className="pill dot" href={hrefFor(locale, "/locations")}>{contact.address}</Link></li>
+              <li><a className="pill" href={`mailto:${contact.email}`}>{contact.email}</a></li>
+              <li><a className="pill" href={wa} target="_blank" rel="noopener">WhatsApp</a></li>
+            </ul>
+          </div>
+          <div className="foot-photo" aria-hidden="true" style={{ backgroundImage: "url(/img/home/workshop1.webp)" }} />
+        </div>
+      </div>
+      <div className="foot-main">
+        <div className="foot-cols">
+          <nav className="reveal" style={{ ["--d" as string]: "0ms" }} aria-label={t(locale, "catalogue")}>
             <h3>{t(locale, "catalogue")}</h3>
             <ul>
               {cats.map((c) => (
@@ -378,7 +330,7 @@ export function Footer({ brand, contact, cats }: { brand: string; contact: Conta
               ))}
             </ul>
           </nav>
-          <nav aria-label={t(locale, "resources").replace(".", "")}>
+          <nav className="reveal" style={{ ["--d" as string]: "80ms" }} aria-label={t(locale, "resources").replace(".", "")}>
             <h3>{t(locale, "resources").replace(".", "")}</h3>
             <ul>
               {resources.map(([p, label]) => (
@@ -386,25 +338,36 @@ export function Footer({ brand, contact, cats }: { brand: string; contact: Conta
               ))}
             </ul>
           </nav>
-          <nav aria-label={brand}>
+          <nav className="reveal" style={{ ["--d" as string]: "160ms" }} aria-label={brand}>
             <h3>{brand}</h3>
             <ul>
               {company.map(([p, label]) => (
                 <li key={p}><Link href={hrefFor(locale, p)}>{label}</Link></li>
               ))}
-              <li className="foot-lang">
-                <Globe />
-                {LOCALES.map((l) => (
-                  <Link key={l} href={`/${l}${rest}`} className={l === locale ? "on" : ""} hrefLang={l} aria-current={l === locale ? "true" : undefined}>
+            </ul>
+          </nav>
+          <nav className="reveal" style={{ ["--d" as string]: "240ms" }} aria-label={t(locale, "language")}>
+            <h3>{t(locale, "language")}</h3>
+            <ul>
+              {LOCALES.map((l) => (
+                <li key={l}>
+                  <Link href={`/${l}${rest}`} className={l === locale ? "on" : ""} hrefLang={l} aria-current={l === locale ? "true" : undefined}>
                     {l === "en" ? "English" : "Deutsch"}
                   </Link>
-                ))}
-              </li>
+                </li>
+              ))}
             </ul>
           </nav>
         </div>
+        <div className="foot-legal">
+          <p>{contact.phones.join(" · ")}</p>
+          <a href="#top" className="to-top" aria-label="Back to top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+          </a>
+          <p>© {new Date().getFullYear()} {brand}. {t(locale, "rights")}</p>
+        </div>
       </div>
-      <p className="wrap copy">© {new Date().getFullYear()} {brand}. {t(locale, "rights")}</p>
+      <FootMark brand={brand} />
     </footer>
   );
 }
