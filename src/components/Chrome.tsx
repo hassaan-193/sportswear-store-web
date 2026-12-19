@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { LOCALES, hrefFor, t, type Locale } from "@/lib/i18n";
 import { useQuote, useSaved } from "@/lib/store";
 import type { Cat, Contact } from "@/lib/types";
@@ -274,7 +274,18 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
               </Link>
             </div>
             {menuLinks.map(([p, label]) => (
-              <Link key={p} href={hrefFor(locale, p)} onClick={() => setPanel(null)}>{label}</Link>
+              <Fragment key={p || "home"}>
+                <Link href={hrefFor(locale, p)} onClick={() => setPanel(null)}>{label}</Link>
+                {p === "/products" && (
+                  <div className="drawer-cats">
+                    {cats.map((c) => (
+                      <Link key={c.slug} href={hrefFor(locale, `/category/${c.slug}`)} onClick={() => setPanel(null)}>
+                        {c.name} <small>{c.count}</small>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </Fragment>
             ))}
           </div>
         )}

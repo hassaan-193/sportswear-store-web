@@ -1097,3 +1097,69 @@ img, video, canvas, svg { max-width: 100%; }
 .res-links a:hover > svg:first-child, .res-links a[aria-current="page"] > svg:first-child { background: var(--ink); color: var(--paper); transform: scale(1.04); }
 .res-links a:hover > svg:last-child { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translate(2px, -2px); }
 [data-theme="dark"] .res-links a > svg:first-child { background: #1d2940; }
+
+/* ===================================================================
+   Catalogue menu, new look: three floating rounded cards
+   (category list / sub-category tiles / photo), light and dark
+   =================================================================== */
+.mega-panel { --mcard: #ffffff; --mline: #d3d9e4; --mtile: #f3f5f9; top: calc(100% + 12px); padding: 12px; gap: 12px; grid-template-columns: 290px minmax(0, 1fr) 240px; background: var(--mcard); border: 1px solid var(--mline); border-radius: 30px; box-shadow: 0 34px 80px -30px rgba(16, 24, 48, 0.5); }
+[data-theme="dark"] .mega-panel { --mcard: #0f1624; --mline: #2c3a58; --mtile: #151e30; background: var(--mcard); border-color: var(--mline); box-shadow: 0 34px 80px -26px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(122, 182, 255, 0.06); }
+.mega-tops, .mega-subs, .mega-card { border: 1px solid var(--mline); border-radius: 22px; background: var(--mtile); }
+.mega-tops { border-right: 1px solid var(--mline); padding: 12px; gap: 6px; align-content: start; }
+.mega-tops a { border-radius: 16px; min-height: 58px; padding: 6px 12px 6px 8px; border: 1px solid transparent; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease), transform 0.35s var(--ease); }
+.mega-tops a .mega-thumb { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--mcard); border: 1px solid var(--mline); overflow: hidden; }
+.mega-tops a .mega-thumb img, .mega-tops a .mega-thumb .piece-img { width: 36px; height: 36px; }
+.mega-tops a small { min-width: 30px; padding: 3px 9px; border-radius: 999px; background: var(--mcard); border: 1px solid var(--mline); font-size: 11px; text-align: center; letter-spacing: 0.02em; color: var(--muted); }
+.mega-tops a:hover { background: var(--mcard); border-color: var(--mline); }
+.mega-tops a.on { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translateX(3px); }
+.mega-tops a.on small { background: color-mix(in srgb, var(--paper) 18%, transparent); border-color: transparent; color: var(--paper); }
+.mega-tops a.on .mega-thumb { border-color: transparent; }
+.mega-tops a.mega-all { min-height: 50px; padding-left: 14px; gap: 10px; background: transparent; border: 1px dashed var(--mline); }
+.mega-tops a.mega-all svg { width: 20px; height: 20px; }
+.mega-tops a.mega-all:hover { border-style: solid; background: var(--mcard); }
+[data-theme="dark"] .mega-tops a.on { background: #f4f6fb; color: #090d15; border-color: #f4f6fb; }
+[data-theme="dark"] .mega-tops a.on small { background: rgba(9, 13, 21, 0.12); color: #090d15; }
+
+.mega-subs { padding: 26px 26px 24px; }
+.mega-title { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 30px; font-weight: 500; letter-spacing: -0.01em; }
+.mega-title svg { width: 34px; height: 34px; padding: 9px; border-radius: 50%; background: var(--ink); color: var(--paper); }
+.mega-subs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; column-gap: 12px; }
+.mega-subs li a { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; min-height: 54px; border: 1px solid var(--mline); border-bottom: 1px solid var(--mline); border-radius: 16px; background: var(--mcard); font-size: 11.5px; letter-spacing: 0.06em; line-height: 1.25; white-space: normal; transition: border-color 0.3s var(--ease), background 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+.mega-subs li a > span { overflow: visible; text-overflow: clip; }
+.mega-subs li a::after { display: none; }
+.mega-subs li a:hover, .mega-subs li a:focus-visible { padding-left: 16px; border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(16, 24, 48, 0.45); text-decoration: none; }
+.mega-subs li small { flex: none; min-width: 26px; padding: 2px 8px; border-radius: 999px; background: var(--mtile); border: 1px solid var(--mline); font-size: 10.5px; text-align: center; color: var(--muted); }
+.mega-subs li a svg { display: block; position: static; margin: 0; flex: none; width: 26px; height: 26px; padding: 7px; border-radius: 50%; border: 1px solid var(--mline); opacity: 1; translate: 0 0; color: var(--muted); transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease); }
+.mega-subs li a:hover svg { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: rotate(45deg); }
+
+.mega-card { padding: 14px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--blue, #0c68c3) 14%, var(--mtile)), var(--mtile)); }
+.mega-art { display: grid; place-items: center; min-height: 0; }
+.mega-art .piece-img, .mega-art img { max-height: 100%; width: auto; max-width: 100%; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.28)); }
+.mega-view { justify-content: space-between; height: 48px; padding: 0 8px 0 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11.5px; letter-spacing: 0.12em; }
+.mega-view svg { width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: var(--paper); color: var(--ink); }
+[data-theme="dark"] .mega-view { background: #f4f6fb; color: #090d15; border-color: #f4f6fb; }
+[data-theme="dark"] .mega-view svg { background: #090d15; color: #f4f6fb; }
+[data-theme="dark"] .mega-card { background: radial-gradient(120% 90% at 50% 0%, rgba(122, 182, 255, 0.14), var(--mtile)); }
+
+@media (max-width: 1360px) { .mega-panel { grid-template-columns: 260px minmax(0, 1fr); } .mega-card { display: none; } }
+@media (max-width: 1240px) { .mega-subs ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* Phone menu: the category list sits right under "Catalogue" */
+.drawer-cats { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 14px; border-bottom: 1px solid var(--ink); }
+.drawer .drawer-cats a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.drawer .drawer-cats a small { padding: 1px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); font-size: 10.5px; color: var(--muted); }
+.drawer .drawer-cats a:active { background: var(--ink); color: var(--paper); }
+.drawer a + .drawer-cats { margin-top: 2px; }
+
+/* The menu never grows past the screen: long lists scroll inside their own card */
+.mega-panel { max-height: calc(100svh - 124px); grid-template-rows: minmax(0, 1fr); }
+.mega-tops, .mega-subs, .mega-card { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--mline) transparent; }
+.mega-subs ul { padding-bottom: 4px; }
+.mega-subs li a { min-height: 48px; padding-block: 9px; }
+.mega-title { position: sticky; top: -26px; z-index: 1; padding: 6px 0 12px; margin-bottom: 8px; background: linear-gradient(var(--mtile) 78%, transparent); }
+@media (max-height: 760px) { .mega-subs li a { min-height: 44px; padding-block: 7px; } .mega-subs { padding: 20px 20px 16px; } }
+
+/* Explore the range: no flowing photo band or floating strip on hover; the photo beside the list follows the row instead */
+.a-range .flowing-menu__band, .a-range .flowing-menu__float, .a-range .flowing-menu__float-layer { display: none !important; }
+.a-range .flowing-menu__item { transition: background 0.4s var(--ease); }
+.a-range .flowing-menu__item:hover, .a-range .flowing-menu__item:focus-within { background: color-mix(in srgb, var(--soft) 80%, transparent); }
