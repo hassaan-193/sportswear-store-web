@@ -185,7 +185,8 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
     ["/locations", t(locale, "locations")],
   ];
   const resNav: [string, string, () => ReactNode][] = [
-    ["/catalogue", t(locale, "catalogue"), Doc],
+    ["/products", t(locale, "catalogue"), Grid],
+    ["/catalogue", "PDF " + t(locale, "catalogue"), Doc],
     ["/size-charts", t(locale, "sizeCharts"), Ruler],
     ["/graphics-fonts", t(locale, "graphics"), TypeIcon],
     ["/samples", t(locale, "samples"), Cube],
@@ -228,7 +229,7 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
                   </Link>
                   <div className="res-links">
                     {resNav.map(([p, label, Icon]) => (
-                      <Link key={p} href={hrefFor(locale, p)} aria-current={path.startsWith(`/${locale}${p}`) ? "page" : undefined}>
+                      <Link key={p} href={hrefFor(locale, p)} aria-current={path === `/${locale}${p}` || path.startsWith(`/${locale}${p}/`) ? "page" : undefined}>
                         <Icon /> <span>{label}</span> <ArrowUpRight />
                       </Link>
                     ))}

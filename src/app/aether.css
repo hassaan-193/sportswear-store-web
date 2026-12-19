@@ -1076,3 +1076,24 @@ img, video, canvas, svg { max-width: 100%; }
   .bottom-bar { border-radius: 22px; border-color: var(--line); background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(14px); box-shadow: 0 14px 34px -14px rgba(16, 24, 48, 0.35); }
   .bottom-bar > * { min-height: 48px; }
 }
+
+/* ===================================================================
+   Resources menu: a floating rounded card with icon tiles
+   =================================================================== */
+.nav-menu:has(.res-panel) { padding-top: 18px; }
+.res-item .nav-menu { right: -150px; }
+.res-panel { --rcard: #ffffff; --rline: #d3d9e4; grid-template-columns: 210px minmax(0, 1fr); gap: 14px; padding: 12px; width: min(620px, 92vw); background: var(--rcard); border: 1px solid var(--rline); border-radius: 28px; box-shadow: 0 30px 70px -28px rgba(16, 24, 48, 0.45); backdrop-filter: none; }
+[data-theme="dark"] .res-panel { --rcard: #131b2a; --rline: #2c3a58; box-shadow: 0 30px 70px -26px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(122, 182, 255, 0.06); }
+.nav-menu .res-feature { border-radius: 20px; min-height: 0; padding: 16px; align-items: flex-end; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.res-feature::after { background: linear-gradient(0deg, rgba(5, 9, 18, 0.88), rgba(5, 9, 18, 0.25) 55%, transparent); }
+.res-feature svg { width: 34px; height: 34px; padding: 9px; border-radius: 50%; background: #fff; color: #0b1020; transition: transform 0.4s var(--ease); }
+.res-feature:hover svg { transform: rotate(45deg); }
+.res-links { grid-template-rows: none; grid-auto-rows: auto; gap: 4px; padding: 2px 0; align-content: center; }
+.nav-menu .res-links a { min-height: 52px; padding: 7px 10px 7px 8px; gap: 14px; border-radius: 18px; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid transparent; transition: background 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease); }
+.res-links a::before { display: none; }
+.res-links a > svg:first-child { width: 38px; height: 38px; padding: 10px; border-radius: 12px; background: var(--soft); color: var(--ink); transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease); }
+.res-links a > svg:last-child { width: 28px; height: 28px; padding: 7px; border-radius: 50%; margin-inline-start: auto; color: var(--muted); border: 1px solid var(--rline); transition: transform 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.res-links a:hover, .res-links a:focus-visible, .res-links a[aria-current="page"] { background: color-mix(in srgb, var(--soft) 70%, transparent); border-color: var(--rline); }
+.res-links a:hover > svg:first-child, .res-links a[aria-current="page"] > svg:first-child { background: var(--ink); color: var(--paper); transform: scale(1.04); }
+.res-links a:hover > svg:last-child { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: translate(2px, -2px); }
+[data-theme="dark"] .res-links a > svg:first-child { background: #1d2940; }
