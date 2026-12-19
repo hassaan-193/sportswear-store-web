@@ -1163,3 +1163,37 @@ img, video, canvas, svg { max-width: 100%; }
 .a-range .flowing-menu__band, .a-range .flowing-menu__float, .a-range .flowing-menu__float-layer { display: none !important; }
 .a-range .flowing-menu__item { transition: background 0.4s var(--ease); }
 .a-range .flowing-menu__item:hover, .a-range .flowing-menu__item:focus-within { background: color-mix(in srgb, var(--soft) 80%, transparent); }
+
+/* ===================================================================
+   Explore the range: one rounded showcase card, list on the left, framed photo on the right
+   =================================================================== */
+.a-range-wrap { --rcard: #ffffff; --rline: #d3d9e4; padding: 14px; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); background: var(--rcard); border: 1px solid var(--rline); border-radius: 34px; box-shadow: 0 34px 70px -42px rgba(16, 24, 48, 0.4); }
+[data-theme="dark"] .a-range-wrap { --rcard: #0f1624; --rline: #2c3a58; box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(122, 182, 255, 0.05); }
+.a-range { border-bottom: 0; padding: 4px 12px 4px 18px; align-self: center; }
+.a-range .flowing-menu__item { border-radius: 20px; }
+.a-range .flowing-menu__divider { background: var(--rline) !important; opacity: 1 !important; left: 14px !important; right: 14px !important; width: auto !important; }
+.a-range .flowing-menu__item:hover, .a-range .flowing-menu__item:focus-within { background: color-mix(in srgb, var(--soft) 85%, transparent); }
+.a-range .flowing-menu__item:hover .flowing-menu__divider, .a-range .flowing-menu__item:hover + .flowing-menu__item .flowing-menu__divider { opacity: 0 !important; }
+
+.a-range-preview { border-radius: 24px; border: 1px solid var(--rline); background: var(--soft); box-shadow: 0 24px 44px -28px rgba(0, 0, 0, 0.55); isolation: isolate; }
+.a-range-preview > div { transform: scale(1.05); transition: opacity 0.8s var(--ease), transform 1.4s var(--ease); }
+.a-range-preview > div.on { transform: scale(1); }
+.a-range-preview::after { background: linear-gradient(180deg, rgba(5, 9, 18, 0) 45%, rgba(5, 9, 18, 0.72)); }
+.a-range-preview p { left: 16px; right: 16px; bottom: 16px; align-items: center; gap: 10px; }
+.a-range-preview p b, .a-range-preview p span { padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.3); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); line-height: 1; font-size: 11.5px; letter-spacing: 0.14em; }
+.a-range-preview p b { font-weight: 600; }
+.a-range-preview p span { min-width: 44px; text-align: center; }
+
+@media (max-width: 900px) {
+  .a-range-wrap { padding: 10px; border-radius: 26px; grid-template-columns: minmax(0, 1fr); }
+  .a-range-preview { order: -1; height: 260px; border-radius: 20px; }
+  .a-range { padding: 2px 6px; }
+}
+
+/* Phones: smaller range names so the count never touches the label */
+@media (max-width: 640px) {
+  .a-range .flowing-menu__label { font-size: clamp(20px, 7vw, 27px); }
+  .a-range .flowing-menu__end { gap: 8px; }
+  .a-range .flowing-menu__index { min-width: 1.4em; }
+  .a-range { padding: 0 4px; }
+}
