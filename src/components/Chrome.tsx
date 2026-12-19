@@ -265,6 +265,13 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
             <button className="icon-btn close" onClick={() => setPanel(null)} aria-label={t(locale, "close")}>
               <Close />
             </button>
+            <div className="drawer-tools">
+              <ThemeMenu locale={locale} />
+              <LanguageMenu locale={locale} />
+              <Link className="free-btn" href={hrefFor(locale, "/contact-us#inquiry")} onClick={() => setPanel(null)}>
+                <span>{t(locale, "freeDesign")}</span> <ArrowUpRight />
+              </Link>
+            </div>
             {menuLinks.map(([p, label]) => (
               <Link key={p} href={hrefFor(locale, p)} onClick={() => setPanel(null)}>{label}</Link>
             ))}
