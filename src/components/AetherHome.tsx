@@ -187,7 +187,7 @@ export function Journal({ locale }: { locale: Locale }) {
             </Link>
             <h3>{t(locale, "manufacturingHeading")}</h3>
             <p>{t(locale, "manufacturingText")}</p>
-            <TextLink href={hrefFor(locale, "/blog-standard")}>{t(locale, "viewAll")}</TextLink>
+            <Cta href={hrefFor(locale, "/blog-standard")}>{t(locale, "viewAll")}</Cta>
           </li>
           <li>
             <Link href={hrefFor(locale, "/about-us")} className="a-media journal-img" aria-label={t(locale, "about")}>
@@ -195,7 +195,7 @@ export function Journal({ locale }: { locale: Locale }) {
             </Link>
             <h3>{t(locale, "about")}</h3>
             <p>{t(locale, "aboutText")}</p>
-            <TextLink href={hrefFor(locale, "/about-us")}>{t(locale, "viewAll")}</TextLink>
+            <Cta href={hrefFor(locale, "/about-us")}>{t(locale, "viewAll")}</Cta>
           </li>
         </ul>
       </div>
