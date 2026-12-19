@@ -1,15 +1,12 @@
 import { notFound } from "next/navigation";
+import { handle } from "./data";
 import { isLocale, type Locale } from "./i18n";
 
-const ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8765";
-
-/** Server-side call to the Laravel API. 404 becomes the Next.js not-found page. */
+/** Reads the catalogue data (see data.ts). 404 becomes the Next.js not-found page. */
 export async function api<T>(path: string, locale: Locale = "en"): Promise<T> {
-  const sep = path.includes("?") ? "&" : "?";
-  const res = await fetch(`${ORIGIN}/api${path}${sep}locale=${locale}`, { cache: "no-store" });
+  const res = handle(path, locale);
   if (res.status === 404) notFound();
-  if (!res.ok) throw new Error(`API ${res.status} for ${path}`);
-  return res.json() as Promise<T>;
+  return res.body as T;
 }
 
 export const BRAND = "Deeshawears";

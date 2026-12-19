@@ -7,7 +7,7 @@ import { Photo } from "./Photo";
 import { useSelection, useUI } from "./ui";
 
 type Errors = Record<string, string[]>;
-const MAX_LOGO = 5 * 1024 * 1024;
+const MAX_LOGO = 4 * 1024 * 1024; // Vercel functions take at most 4.5 MB per request
 
 export function InquiryForm({ prefill = "" }: { prefill?: string }) {
   const { locale, toast } = useUI();
@@ -49,7 +49,7 @@ export function InquiryForm({ prefill = "" }: { prefill?: string }) {
     const logo = fd.get("logo");
     const local: Errors = {};
     if (logo instanceof File && logo.size > 0) {
-      if (logo.size > MAX_LOGO) local.logo = ["Max 5 MB."];
+      if (logo.size > MAX_LOGO) local.logo = ["Max 4 MB."];
       else if (!/\.(png|jpe?g|pdf)$/i.test(logo.name)) local.logo = ["PNG, JPG or PDF only."];
     } else fd.delete("logo");
     if (Object.keys(local).length) return setErrors(local);

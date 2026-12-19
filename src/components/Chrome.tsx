@@ -9,7 +9,63 @@ import type { Cat, Contact } from "@/lib/types";
 import { useUI } from "./ui";
 import { Piece } from "./Piece";
 import { FootMark } from "./FootMark";
-import { Arrow, ArrowUpRight, Caret, Chat, Globe, Grid, Heart, Home as HomeIcon, List, Menu, Search, Wa, Close, Doc, Ruler, TypeIcon, Cube, Palette, Lines } from "./Icons";
+import { Arrow, ArrowUpRight, Caret, Chat, Globe, Grid, Heart, Home as HomeIcon, List, Menu, Moon, Search, Sun, Wa, Close, Doc, Ruler, TypeIcon, Cube, Palette, Lines } from "./Icons";
+
+type Mode = "light" | "dark" | "system";
+const THEME_KEY = "sw.appearance";
+
+function applyTheme(mode: Mode) {
+  const dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0a0d12" : "#f4f6fa");
+}
+
+function ThemeMenu({ locale }: { locale: Locale }) {
+  const [mode, setMode] = useState<Mode>("system");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => (localStorage.getItem(THEME_KEY) ?? "system") === "system" && applyTheme("system");
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const pick = (m: Mode) => {
+    setMode(m);
+    localStorage.setItem(THEME_KEY, m);
+    applyTheme(m);
+    setOpen(false);
+  };
+
+  return (
+    <div className="menu-wrap">
+      <button
+        className="icon-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t(locale, "theme")}
+        onClick={() => {
+          // Read the saved mode when the menu opens, so nothing needs to run on mount.
+          setMode((localStorage.getItem(THEME_KEY) as Mode | null) ?? "system");
+          setOpen((o) => !o);
+        }}
+      >
+        <span className="i-sun"><Sun /></span>
+        <span className="i-moon"><Moon /></span>
+      </button>
+      {open && (
+        <div className="pop-menu" role="menu">
+          {(["light", "dark", "system"] as Mode[]).map((m) => (
+            <button key={m} role="menuitemradio" aria-checked={mode === m} className={mode === m ? "on" : ""} onClick={() => pick(m)}>
+              {t(locale, m)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function LanguageMenu({ locale }: { locale: Locale }) {
   const path = usePathname() || "/";
@@ -78,22 +134,24 @@ function CatalogueMenu({ cats, locale }: { cats: Cat[]; locale: Locale }) {
             </Link>
           ))}
         </div>
-        <div className="mega-subs">
+        <div className="mega-subs" key={cur.slug}>
           <Link href={hrefFor(locale, `/category/${cur.slug}`)} className="mega-title">
             {cur.name} <ArrowUpRight />
           </Link>
           <ul>
-            {cur.children.map((k) => (
-              <li key={k.slug}>
+            {cur.children.map((k, n) => (
+              <li key={k.slug} style={{ ["--i" as string]: n }}>
                 <Link href={hrefFor(locale, `/category/${cur.slug}/${k.slug}`)}>
+                  <em className="mega-idx">{String(n + 1).padStart(2, "0")}</em>
                   <span>{k.name}</span> <small>{k.count}</small>
+                  <ArrowUpRight />
                 </Link>
               </li>
             ))}
           </ul>
         </div>
         <div className="mega-card">
-          <div className="mega-art"><Piece slug={cur.slug} alt={cur.name} /></div>
+          <div className="mega-art" key={cur.slug}><Piece slug={cur.slug} alt={cur.name} /></div>
           <Link href={hrefFor(locale, `/category/${cur.slug}`)} className="mega-view">
             {t(locale, "viewAll")} <Arrow />
           </Link>
@@ -149,13 +207,6 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
     <>
       <header className={`site-header ${stuck ? "stuck" : ""}`}>
         <a className="skip" href="#main">{t(locale, "skip")}</a>
-        <div className="top-strip">
-          <p className="mono">{t(locale, "heroA")} {t(locale, "heroB")}</p>
-          <Link className="announce" href={hrefFor(locale, "/contact-us#inquiry")}>
-            <span>{t(locale, "freeDesign")}</span> <ArrowUpRight />
-          </Link>
-          <LanguageMenu locale={locale} />
-        </div>
         <div className="header-row">
           <Link href={hrefFor(locale)} className="logo" aria-label={brand}>
             <span>{brand}</span>
@@ -192,12 +243,17 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
               <Heart />
               {saved > 0 && <b className="badge">{saved}</b>}
             </button>
-            <button className="icon-btn" onClick={() => setPanel("search")} aria-label={t(locale, "search")}>
-              <Search />
-            </button>
             <button className="count-btn hide-sm" onClick={() => setPanel("quote")} aria-label={t(locale, "quote")}>
               <span>{quote}</span>
             </button>
+            <button className="icon-btn" onClick={() => setPanel("search")} aria-label={t(locale, "search")}>
+              <Search />
+            </button>
+            <span className="hide-sm"><ThemeMenu locale={locale} /></span>
+            <span className="hide-sm"><LanguageMenu locale={locale} /></span>
+            <Link className="free-btn hide-sm" href={hrefFor(locale, "/contact-us#inquiry")}>
+              <span>{t(locale, "freeDesign")}</span> <ArrowUpRight />
+            </Link>
             <button className="icon-btn only-sm" onClick={() => setPanel("menu")} aria-label={t(locale, "menu")}>
               <Menu />
             </button>

@@ -54,7 +54,8 @@ export async function CatalogView({
   const current = cats.data.find((c) => c.slug === category || c.children.some((k) => k.slug === category));
 
   return (
-    <div className="wrap section">
+    <div className="wrap section cat-page">
+      <div className="cat-hero">
       <Crumbs items={crumbs} />
       <div className="cat-head">
         <h1 className="h1">{title}<sup>{list.meta.total}</sup></h1>
@@ -81,6 +82,7 @@ export async function CatalogView({
           ))}
         </div>
       )}
+      </div>
 
       {list.data.length === 0 ? (
         <p className="muted pad">{t(locale, "noResults")}</p>

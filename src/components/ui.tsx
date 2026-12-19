@@ -43,7 +43,7 @@ export function UIProvider({ locale, children }: { locale: Locale; children: Rea
   return <UI.Provider value={value}>{children}</UI.Provider>;
 }
 
-/** Loads quote / favorites rows from Laravel for the given product ids. */
+/** Loads quote / favorites rows for the given product ids. */
 export function useSelection(ids: number[], locale: Locale): Sel[] {
   const key = ids.join(",");
   const [rows, setRows] = useState<Sel[]>([]);

@@ -1,6 +1,6 @@
 # Deeshawears storefront
 
-Web front end for a tailor-made sportswear, bags and gloves store, built with [Next.js](https://nextjs.org) 16 (App Router), React 19 and TypeScript. It is available in English and German (`/en`, `/de`) and reads all catalogue data from a separate Laravel API.
+Web front end for a tailor-made sportswear, bags and gloves store, built with [Next.js](https://nextjs.org) 16 (App Router), React 19 and TypeScript. It is available in English and German (`/en`, `/de`) and serves its catalogue from a bundled JSON file, so it runs on Vercel with no backend.
 
 > This version of Next.js has breaking changes compared with older releases. Before changing framework-level code, read the matching guide in `node_modules/next/dist/docs/` (see `AGENTS.md`).
 
@@ -11,22 +11,17 @@ npm install
 npm run dev        # http://localhost:3000 (redirects to /en)
 ```
 
-The pages fetch from the Laravel API on the server, and the browser calls `/api/*`, which Next proxies to the same API (`next.config.ts`). By default the API is expected at `http://127.0.0.1:8765`. To use another address, set it before starting:
+There is no separate backend. The catalogue (186 products, categories, contact details, countries, catalogue files) is read from `src/data/snapshot.json` by `src/lib/data.ts`, and the browser-side helpers are Next.js route handlers in `src/app/api/`.
 
-```bash
-API_ORIGIN=https://api.example.com npm run dev
-```
+### Deploying to Vercel
 
-### No backend yet? Use the mock API
+Import the GitHub repo at vercel.com (framework: Next.js, no build settings to change). Then add these environment variables in Project Settings:
 
-`scripts/mock-api.mjs` is a small stand-in that serves sample categories, 30 sample products, contact details, countries, a catalogue entry and a blog post, using the product photos in `public/img`.
-
-```bash
-npm run mock       # terminal 1: mock API on http://127.0.0.1:8765
-npm run dev        # terminal 2
-```
-
-The mock is sample data only. It does not implement the inquiry form's captcha and submit endpoints, so the contact form will show an error when sent. Stop the mock and start the real API on the same port when it is available.
+| Variable | What for |
+| --- | --- |
+| `CAPTCHA_SECRET` | Any long random string; seals the contact form's check code |
+| `RESEND_API_KEY`, `INQUIRY_TO_EMAIL` | Send inquiry-form emails through [Resend](https://resend.com). Without them the form says it is not set up yet |
+| `INQUIRY_FROM_EMAIL` | Optional sender, e.g. `Deeshawears <sales@yourdomain.com>`. The default is Resend's test sender |
 
 ### Scripts
 
@@ -35,19 +30,19 @@ The mock is sample data only. It does not implement the inquiry form's captcha a
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint (the vendored `src/components/reactbits/` folder is ignored) |
-| `npm run mock` | Mock API on port 8765 (`PORT` overrides it) |
 
-## API endpoints used
+## Data and routes
 
-All requests go to `${API_ORIGIN}/api<path>?locale=<en|de>`. Response shapes are in `src/lib/types.ts`.
+Data paths (answered by `src/lib/data.ts`, shapes in `src/lib/types.ts`):
 
-| Endpoint | Used for |
+| Path | Used for |
 | --- | --- |
 | `/home`, `/categories`, `/contact` | Layout, home page, footer |
 | `/products?category=&q=&page=&per_page=` | Catalogue, category and search pages |
 | `/products/{slug}` | Product page |
-| `/posts/{slug}`, `/countries`, `/catalogues` | Blog post, locations, PDF catalogue |
-| `/selection?ids=`, `/suggest?q=` | Quote and favourites panels, search suggestions (browser calls) |
+| `/countries`, `/catalogues` | Locations, PDF catalogue |
+
+Route handlers in `src/app/api/`: `selection` and `suggest` (quote and favourites panels, search suggestions), `captcha/new|image|audio`, and `inquiries` (the contact form). Inquiries cannot be stored on Vercel, so they are emailed instead. Logos are limited to 4 MB because Vercel functions accept at most 4.5 MB per request.
 | `/captcha/new`, `POST /inquiries` | Contact / quote inquiry form (browser calls) |
 
 ## Pages
@@ -56,7 +51,7 @@ All requests go to `${API_ORIGIN}/api<path>?locale=<en|de>`. Response shapes are
 
 ## Design
 
-The look is a minimal white editorial style: black hairline rules, square photos, small spaced capitals, outlined and arrow-chip pill buttons, Inter for text and a system monospace for small labels. The site is light-only.
+The look is a minimal white editorial style: black hairline rules, square photos, small spaced capitals, outlined and arrow-chip pill buttons, Inter for text and a system monospace for small labels. Light is the default; the Theme menu in the header's top strip also offers dark and system (saved as `sw.appearance`). Colours come from the `--ink`, `--paper` and `--soft` variables at the top of `aether.css`, so use those instead of `#000` / `#fff`; only text and buttons that sit on photos keep fixed white.
 
 - `src/app/globals.css` is the original base stylesheet. `src/app/aether.css` is loaded after it and holds the current design tokens and overrides; edit it for visual changes.
 - `src/components/AetherHome.tsx` contains the home page sections. `src/components/Chrome.tsx` holds the header, footer, menus and floating buttons.
@@ -89,5 +84,4 @@ src/app/            routes, layouts, globals.css, aether.css
 src/components/     site components; reactbits/ holds vendored third-party code
 src/lib/            api client, i18n strings, types, browser store
 public/img/         product, category, hero and tag images
-scripts/            mock-api.mjs
 ```

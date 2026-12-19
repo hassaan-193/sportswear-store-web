@@ -1,7 +1,9 @@
 import { api } from "@/lib/api";
-import { isLocale } from "@/lib/i18n";
+import { hrefFor, isLocale } from "@/lib/i18n";
 import type { Cat, Home } from "@/lib/types";
-import { AetherHero, Banner, Favorites, Feature, Journal, RangeSection, Resources, Showcase, Stats } from "@/components/AetherHome";
+import { Banner, Favorites, Feature, Journal, RangeSection, Resources, Showcase, Stats } from "@/components/AetherHome";
+import { AetherHero } from "@/components/HeroRange";
+import { Marquee } from "@/components/Marquee";
 import { notFound } from "next/navigation";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -11,14 +13,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <AetherHero locale={locale} />
+      <AetherHero ranges={cats.data} />
+      <Marquee items={cats.data.map((r) => ({ name: r.name, href: hrefFor(locale, `/category/${r.slug}`) }))} />
       <Stats usps={home.usps} />
       <RangeSection locale={locale} ranges={cats.data} />
-      <Feature locale={locale} />
       <Favorites locale={locale} items={home.featured} />
       <Showcase locale={locale} items={home.featured.length >= 7 ? home.featured.slice(4) : home.featured} />
-      <Banner locale={locale} />
       <Resources locale={locale} />
+      <Feature locale={locale} />
+      <Banner locale={locale} />
       <Journal locale={locale} />
     </>
   );
