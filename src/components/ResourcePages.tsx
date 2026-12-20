@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { hrefFor, t, type Locale } from "@/lib/i18n";
 import { Arrow, ArrowUpRight } from "./Icons";
 import { Crumbs } from "./CatalogView";
+import { getContent, pick } from "@/lib/content";
 
 const EMAIL = "euro@mreuro.biz";
 const R = "/img/resources";
@@ -136,8 +137,9 @@ export const POST = {
   ] as ["h" | "p", string][],
 };
 
-export function BlogIndexPage({ locale }: { locale: Locale }) {
+export async function BlogIndexPage({ locale }: { locale: Locale }) {
   const title = t(locale, "blog");
+  const more = (await getContent())?.posts ?? [];
   return (
     <Shell locale={locale} title={title}>
       <H1>{title}</H1>
@@ -149,6 +151,19 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
           <p>{POST.intro}</p>
         </div>
       </Link>
+      {more.map((m) => {
+        const l = pick(m, locale);
+        return (
+          <Link key={m.slug} href={hrefFor(locale, `/blog/${m.slug}`)} className="press-card">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {m.cover && <img src={m.cover} alt="" />}
+            <div>
+              <h2>{l.title} <ArrowUpRight /></h2>
+              <p>{l.excerpt}</p>
+            </div>
+          </Link>
+        );
+      })}
     </Shell>
   );
 }

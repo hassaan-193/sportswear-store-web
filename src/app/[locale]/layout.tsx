@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { api, BRAND } from "@/lib/api";
+import { getContent } from "@/lib/content";
 import { LOCALES, isLocale } from "@/lib/i18n";
 import type { Cat, Contact } from "@/lib/types";
 import { UIProvider } from "@/components/ui";
@@ -22,14 +23,21 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [contact, cats] = await Promise.all([api<Contact>("/contact", locale), api<{ data: Cat[] }>("/categories", locale)]);
+  const [contact, cats, site] = await Promise.all([api<Contact>("/contact", locale), api<{ data: Cat[] }>("/categories", locale), getContent()]);
+  // Extra footer content from the admin. Empty by default, so the footer looks the same until something is added.
+  const extra = {
+    links: (site?.pages ?? []).filter((p) => p.in_footer).map((p) => ({ href: `/p/${p.slug}`, label: (locale === "de" ? p.de : p.en).title })),
+    social: Object.entries(site?.social ?? {}).map(([label, url]) => ({ label, url })),
+    note: site?.footer_note?.[locale] ?? "",
+    hours: site?.contact.hours ?? "",
+  };
 
   return (
     <UIProvider locale={locale}>
       <div id="top" />
       <Header brand={BRAND} cats={cats.data} />
       <main id="main">{children}</main>
-      <Footer brand={BRAND} contact={contact} cats={cats.data} />
+      <Footer brand={BRAND} contact={contact} cats={cats.data} extra={extra} />
       <Floating contact={contact} />
       <Dialogs />
       <Toast />

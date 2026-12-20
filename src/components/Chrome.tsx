@@ -344,7 +344,9 @@ const DOCS = [
   { key: "docGpsr", href: "/documents/gpsr.html", logo: "/img/credentials/gpsr.png" },
 ] as const;
 
-export function Footer({ brand, contact, cats }: { brand: string; contact: Contact; cats: Cat[] }) {
+export type FooterExtra = { links: { href: string; label: string }[]; social: { label: string; url: string }[]; note: string; hours: string };
+
+export function Footer({ brand, contact, cats, extra }: { brand: string; contact: Contact; cats: Cat[]; extra?: FooterExtra }) {
   const { locale } = useUI();
   const path = usePathname() || "/";
   const rest = path.replace(/^\/(en|de)(?=\/|$)/, "");
@@ -361,6 +363,7 @@ export function Footer({ brand, contact, cats }: { brand: string; contact: Conta
     ["/contact-us", t(locale, "contact")],
     ["/locations", t(locale, "locations")],
     ["/blog-standard", t(locale, "blog")],
+    ...(extra?.links.map((l): [string, string] => [l.href, l.label]) ?? []),
   ];
   const wa = `https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`;
   return (
@@ -390,6 +393,9 @@ export function Footer({ brand, contact, cats }: { brand: string; contact: Conta
               <li><Link className="pill dot" href={hrefFor(locale, "/locations")}>{contact.address}</Link></li>
               <li><a className="pill" href={`mailto:${contact.email}`}>{contact.email}</a></li>
               <li><a className="pill" href={wa} target="_blank" rel="noopener">WhatsApp</a></li>
+              {extra?.social.map((s) => (
+                <li key={s.label}><a className="pill" href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
+              ))}
             </ul>
           </div>
           <div className="foot-photo" aria-hidden="true" style={{ backgroundImage: "url(/img/home/workshop1.webp)" }} />
@@ -435,11 +441,11 @@ export function Footer({ brand, contact, cats }: { brand: string; contact: Conta
           </nav>
         </div>
         <div className="foot-legal">
-          <p>{contact.phones.join(" · ")}</p>
+          <p>{contact.phones.join(" · ")}{extra?.hours ? ` · ${extra.hours}` : ""}</p>
           <a href="#top" className="to-top" aria-label="Back to top">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </a>
-          <p>© {new Date().getFullYear()} {brand}. {t(locale, "rights")}</p>
+          <p>© {new Date().getFullYear()} {brand}. {t(locale, "rights")}{extra?.note ? ` ${extra.note}` : ""}</p>
         </div>
       </div>
       <FootMark brand={brand} />
