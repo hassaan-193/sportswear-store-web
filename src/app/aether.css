@@ -1317,3 +1317,7 @@ img, video, canvas, svg { max-width: 100%; }
 .nav-menu .res-links a:hover, .nav-menu .res-links a:focus-visible { transform: translateY(-2px); border-color: var(--ink); }
 .nav-menu .res-links a[aria-current="page"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .nav-menu .res-links a[aria-current="page"] > svg:first-child { background: color-mix(in srgb, var(--paper) 18%, transparent); color: var(--paper); }
+
+/* Shorter product cards */
+.card-media, .a-media.prod { aspect-ratio: 313 / 350; }
+.card-media img, .a-media.prod img { object-position: 50% 22%; }
