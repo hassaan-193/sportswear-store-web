@@ -1300,3 +1300,20 @@ img, video, canvas, svg { max-width: 100%; }
 .mega-panel { width: min(1000px, 100%); max-height: min(480px, calc(100vh - 120px)); }
 .mega-subs li a { white-space: nowrap; }
 .mega-subs li a > span { overflow: hidden; text-overflow: ellipsis; }
+
+/* Resources menu v3: wide photo banner on top, then a grid of icon tiles */
+.res-item .nav-menu { right: -60px; }
+.res-panel { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; padding: 10px; width: min(400px, 92vw); border-radius: 24px; }
+.nav-menu .res-feature { order: 0; min-height: 0; height: 104px; padding: 14px 16px; border-radius: 16px; align-items: flex-end; }
+.res-feature img { object-position: 50% 42%; }
+.res-feature::after { background: linear-gradient(90deg, rgba(5, 9, 18, 0.85), rgba(5, 9, 18, 0.1) 70%); }
+.res-feature svg { width: 30px; height: 30px; padding: 8px; }
+.res-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; align-content: start; }
+.nav-menu .res-links a { position: relative; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px; min-height: 84px; padding: 12px; border: 1px solid var(--rline); border-radius: 16px; background: color-mix(in srgb, var(--soft) 60%, transparent); font-size: 10.5px; letter-spacing: 0.1em; transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease); }
+.nav-menu .res-links a:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 56px; flex-direction: row; align-items: center; }
+.res-links a > svg:first-child { width: 32px; height: 32px; padding: 8px; border-radius: 10px; }
+.res-links a > svg:last-child { position: absolute; top: 10px; right: 10px; margin: 0; width: 22px; height: 22px; padding: 5px; }
+.nav-menu .res-links a:last-child:nth-child(odd) > svg:last-child { top: 50%; margin-top: -11px; }
+.nav-menu .res-links a:hover, .nav-menu .res-links a:focus-visible { transform: translateY(-2px); border-color: var(--ink); }
+.nav-menu .res-links a[aria-current="page"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.nav-menu .res-links a[aria-current="page"] > svg:first-child { background: color-mix(in srgb, var(--paper) 18%, transparent); color: var(--paper); }
