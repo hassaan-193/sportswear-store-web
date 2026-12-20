@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { CatalogView } from "@/components/CatalogView";
 import { hrefFor, isLocale, t } from "@/lib/i18n";
+import { seoMeta } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return seoMeta("products", (await params).locale);
+}
 
 export default async function Products({
   params,

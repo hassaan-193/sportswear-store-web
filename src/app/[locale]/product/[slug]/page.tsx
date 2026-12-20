@@ -5,13 +5,14 @@ import { Crumbs } from "@/components/CatalogView";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductView } from "@/components/ProductView";
 import { hrefFor, isLocale, t } from "@/lib/i18n";
+import { seoHidden } from "@/lib/seo";
 import type { ProductFull } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
   const p = await api<ProductFull>(`/products/${slug}`, locale);
-  return { title: p.name, description: p.intro };
+  return { title: p.name, description: p.intro, ...(await seoHidden()) };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

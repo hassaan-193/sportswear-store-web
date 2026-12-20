@@ -5,6 +5,11 @@ import { Banner, Favorites, Feature, Journal, RangeSection, Resources, Showcase,
 import { AetherHero } from "@/components/HeroRange";
 import { Marquee } from "@/components/Marquee";
 import { notFound } from "next/navigation";
+import { seoMeta } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return seoMeta("home", (await params).locale);
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

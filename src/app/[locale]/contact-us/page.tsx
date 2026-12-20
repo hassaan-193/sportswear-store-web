@@ -3,6 +3,11 @@ import { t } from "@/lib/i18n";
 import type { Contact } from "@/lib/types";
 import { PageShell } from "@/components/PageShell";
 import { InquiryForm } from "@/components/InquiryForm";
+import { seoMeta } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return seoMeta("contact-us", (await params).locale);
+}
 
 export default async function ContactPage({
   params,
