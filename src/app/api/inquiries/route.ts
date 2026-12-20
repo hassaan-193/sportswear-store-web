@@ -10,6 +10,21 @@ const MAX_LOGO = 4 * 1024 * 1024;
 type Errors = Record<string, string[]>;
 const text = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string).trim() : "");
 
+/** The "Quote list" lines for the products the customer added. */
+function itemsText(fd: FormData, locale: Locale): string {
+  try {
+    const parsed = JSON.parse(text(fd, "items") || "[]") as { id?: number; qty?: number }[];
+    return (Array.isArray(parsed) ? parsed.slice(0, 30) : [])
+      .map((i) => {
+        const hit = handle(`/selection?ids=${Number(i.id) || 0}`, locale).body as { name: string }[];
+        return `- ${hit[0]?.name ?? `Product #${Number(i.id) || "?"}`} × ${Math.max(1, Math.min(1000000, Number(i.qty) || 1))}`;
+      })
+      .join("\n");
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Receives the inquiry form and emails it to the sales inbox through Resend (https://resend.com).
  * Set RESEND_API_KEY and INQUIRY_TO_EMAIL (and optionally INQUIRY_FROM_EMAIL) in the host's environment variables.
@@ -48,20 +63,24 @@ export async function POST(req: Request) {
 
   const key = process.env.RESEND_API_KEY;
   const to = process.env.INQUIRY_TO_EMAIL;
-  if (!key || !to) return Response.json({ errors: { form: ["Inquiries are not set up on this site yet."] } }, { status: 503 });
-
-  let items = "";
-  try {
-    const parsed = JSON.parse(text(fd, "items") || "[]") as { id?: number; qty?: number }[];
-    items = (Array.isArray(parsed) ? parsed.slice(0, 30) : [])
-      .map((i) => {
-        const hit = handle(`/selection?ids=${Number(i.id) || 0}`, locale).body as { name: string }[];
-        return `- ${hit[0]?.name ?? `Product #${Number(i.id) || "?"}`} × ${Math.max(1, Math.min(1000000, Number(i.qty) || 1))}`;
-      })
-      .join("\n");
-  } catch {
-    items = "";
+  // Optional Laravel admin panel (admin/ folder): keeps every quote request in its Inquiries inbox.
+  const adminUrl = process.env.ADMIN_API_URL;
+  const adminToken = process.env.ADMIN_INQUIRY_TOKEN;
+  let stored = false;
+  if (adminUrl && adminToken) {
+    stored = await fetch(`${adminUrl.replace(/\/$/, "")}/api/inquiries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Inquiry-Token": adminToken },
+      body: JSON.stringify({ name, email, company, phone, qty, details, items: itemsText(fd, locale) }),
+    })
+      .then((r) => r.ok)
+      .catch(() => false);
   }
+  if (!key || !to) {
+    return stored ? Response.json({ ok: true }, { status: 201 }) : Response.json({ errors: { form: ["Inquiries are not set up on this site yet."] } }, { status: 503 });
+  }
+
+  const items = itemsText(fd, locale);
 
   const body = [
     `New inquiry from ${name} <${email}>`,
@@ -87,6 +106,7 @@ export async function POST(req: Request) {
     }),
   }).catch(() => null);
 
+  if ((!res || !res.ok) && stored) return Response.json({ ok: true }, { status: 201 });
   if (!res || !res.ok) return Response.json({ errors: { form: ["Could not send right now. Please try again."] } }, { status: 502 });
   return Response.json({ ok: true }, { status: 201 });
 }
