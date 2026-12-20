@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import FlowingMenu, { type FlowingMenuItem } from "./reactbits/FlowingMenu/FlowingMenu";
 import { Photo } from "./Photo";
 
-const ROW = 88;
+const ROW = 56;
 
 /**
  * Category rows with a flowing marquee + photo band on hover (React Bits FlowingMenu), in the store's black-on-white palette.
