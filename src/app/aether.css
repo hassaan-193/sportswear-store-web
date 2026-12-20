@@ -1197,3 +1197,46 @@ img, video, canvas, svg { max-width: 100%; }
   .a-range .flowing-menu__index { min-width: 1.4em; }
   .a-range { padding: 0 4px; }
 }
+
+/* Catalogue menu: category list redesigned as a numbered index with an accent rail (no pills, no dashed button) */
+.mega-tops { counter-reset: mcat; padding: 10px 14px 10px 18px; gap: 0; background: var(--mcard); position: relative; }
+.mega-tops::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--mline); }
+.mega-tops a { border-radius: 0; border: 0; border-bottom: 1px solid var(--mline); min-height: 64px; padding: 6px 4px 6px 10px; gap: 14px; position: relative; font-size: 13px; letter-spacing: 0.14em; transform: none; }
+.mega-tops a:hover { background: transparent; border-color: var(--mline); }
+.mega-tops a:not(.mega-all)::before { counter-increment: mcat; content: counter(mcat, decimal-leading-zero); flex: none; width: 22px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--muted); transition: color 0.3s var(--ease); }
+.mega-tops a .mega-thumb { order: 3; width: 46px; height: 46px; border: 0; background: transparent; border-radius: 0; overflow: visible; }
+.mega-tops a .mega-thumb img, .mega-tops a .mega-thumb .piece-img { width: 46px; height: 46px; }
+.mega-tops a .mega-name { order: 2; }
+.mega-tops a small { order: 4; min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; font-family: var(--mono); font-size: 11px; width: 28px; text-align: right; }
+.mega-tops a .caret { display: none; }
+.mega-tops a::after { content: ""; position: absolute; left: -18px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--coral, #e8453c); transform: scaleY(0); transition: transform 0.4s var(--ease); }
+.mega-tops a.on::after, .mega-tops a:focus-visible::after { transform: scaleY(1); }
+.mega-tops a.on, [data-theme="dark"] .mega-tops a.on { background: transparent; color: var(--ink); border-color: var(--mline); transform: none; }
+[data-theme="dark"] .mega-tops a.on { color: #f4f6fb; }
+.mega-tops a.on .mega-name { transform: translateX(6px); }
+.mega-tops a .mega-name { transition: transform 0.4s var(--ease); }
+.mega-tops a.on:not(.mega-all)::before { color: var(--coral, #e8453c); }
+.mega-tops a.on small, [data-theme="dark"] .mega-tops a.on small { background: none; color: var(--ink); }
+[data-theme="dark"] .mega-tops a.on small { color: #f4f6fb; }
+.mega-tops a.mega-all { order: 99; border: 0; min-height: 52px; padding-left: 10px; margin: 6px 0 0; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.mega-tops a.mega-all:hover { background: transparent; text-decoration-thickness: 2px; }
+.mega-tops a.mega-all::after { display: none; }
+
+/* Explore the range: photo sits flush inside the same card as the list (one surface, no card-in-card) */
+.a-range-wrap { padding: 0; gap: 0; overflow: hidden; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); }
+.a-range { padding: 14px 22px 14px 22px; }
+.a-range-preview { border-radius: 0; border: 0; border-left: 1px solid var(--rline); box-shadow: none; background: var(--rcard); }
+.a-range-preview::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 90px; z-index: 1; pointer-events: none; background: linear-gradient(90deg, var(--rcard), transparent); }
+@media (max-width: 900px) {
+  .a-range-wrap { padding: 0; border-radius: 26px; }
+  .a-range-preview { order: -1; border-left: 0; border-bottom: 1px solid var(--rline); border-radius: 0; }
+  .a-range-preview::before { display: none; }
+  .a-range { padding: 6px 12px; }
+}
+.mega-tops a { display: flex; }
+.mega-tops a.mega-all { display: flex; gap: 12px; }
+.mega-tops a .mega-name { flex: 1; }
+.mega-tops a { letter-spacing: 0.08em; gap: 10px; font-size: 12px; }
+.mega-tops .mega-name { overflow-wrap: normal; }
+.mega-tops a .mega-thumb, .mega-tops a .mega-thumb img, .mega-tops a .mega-thumb .piece-img { width: 38px; height: 38px; }
+.mega-tops a:not(.mega-all)::before { width: 18px; }
