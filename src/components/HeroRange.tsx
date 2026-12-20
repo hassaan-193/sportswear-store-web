@@ -17,7 +17,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
  */
 export function AetherHero({ ranges }: { ranges: Cat[] }) {
   const { locale } = useUI();
-  const [i, setI] = useState(0);
+  // The hoodie (Casual wear) is the first thing visitors see on every load; the thumbnails keep their order.
+  const [i, setI] = useState(() => Math.max(0, ranges.findIndex((r) => r.slug === "casual-wear")));
   const [zoom, setZoom] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const kit = useRef<HTMLDivElement>(null);
