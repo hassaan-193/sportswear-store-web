@@ -14,6 +14,8 @@ export type SiteContent = {
   menus?: MenuItem[];
   offers?: { en: string; de: string }[];
   options?: Record<string, { sizes: string[]; colours: { name: string; hex: string }[] }>;
+  category_meta?: Record<string, { en: { name: string | null; blurb: string | null }; de: { name: string | null; blurb: string | null }; position: number | null; hidden: boolean }>;
+  home?: { hidden: string[]; stats: { value: number; suffix: string; en: string; de: string }[]; feature: { title_en?: string; title_de?: string; text_en?: string; text_de?: string }; favourites: { title_en?: string; title_de?: string } } | null;
 };
 export type BannerLoc = { title: string; text: string | null; b1: string | null; b2: string | null };
 export type MenuItem = { where: "header" | "footer"; url: string; new_tab: boolean; en: string; de: string };

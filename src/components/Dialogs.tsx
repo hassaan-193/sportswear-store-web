@@ -125,16 +125,17 @@ function QuoteDialog() {
             {items.map((it) => {
               const r = rows.find((x) => x.id === it.id);
               return (
-                <li key={it.id}>
+                <li key={`${it.id}|${it.size ?? ""}|${it.colour ?? ""}`}>
                   <div className="sel-thumb">
                     <Photo src={r?.photo} alt={r?.name ?? ""} sizes="72px" />
                   </div>
                   <div className="sel-info">
                     <strong>{r?.name ?? "…"}</strong>
                     <span className="muted">{r?.category}</span>
-                    <Stepper value={it.qty} onChange={(n) => setQty(it.id, n)} label={t(locale, "qty")} />
+                    {it.size || it.colour ? <span className="muted">{[it.size, it.colour].filter(Boolean).join(" · ")}</span> : null}
+                    <Stepper value={it.qty} onChange={(n) => setQty(it.id, n, it)} label={t(locale, "qty")} />
                   </div>
-                  <button className="icon-btn" aria-label={t(locale, "remove")} onClick={() => removeFromQuote(it.id)}>
+                  <button className="icon-btn" aria-label={t(locale, "remove")} onClick={() => removeFromQuote(it.id, it)}>
                     <Close />
                   </button>
                 </li>

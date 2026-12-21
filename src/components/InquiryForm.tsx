@@ -101,9 +101,9 @@ export function InquiryForm({ prefill = "" }: { prefill?: string }) {
             {items.map((it) => {
               const r = rows.find((x) => x.id === it.id);
               return (
-                <li key={it.id}>
+                <li key={`${it.id}|${it.size ?? ""}|${it.colour ?? ""}`}>
                   <div className="sel-thumb"><Photo src={r?.photo} alt={r?.name ?? ""} sizes="56px" /></div>
-                  <div className="sel-info"><strong>{r?.name ?? "…"}</strong></div>
+                  <div className="sel-info"><strong>{r?.name ?? "…"}</strong>{it.size || it.colour ? <span className="muted">{[it.size, it.colour].filter(Boolean).join(" · ")}</span> : null}</div>
                   <span className="qty-pill">× {it.qty}</span>
                 </li>
               );

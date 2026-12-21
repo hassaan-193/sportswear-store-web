@@ -3,7 +3,7 @@ import { LOCALES, isLocale } from "@/lib/i18n";
 
 type Row = { page_key: string; path: string; locale: string; title: string | null; description: string | null; keywords: string | null; og_image: string | null; canonical: string | null; noindex: boolean };
 export type Seo = {
-  settings: { site_name: string; title_suffix: string; default_description: string; default_og_image: string; allow_indexing: boolean; site_url: string; schema?: boolean; google_analytics_id?: string; search_console_code?: string };
+  settings: { site_name: string; title_suffix: string; default_description: string; default_og_image: string; allow_indexing: boolean; site_url: string; schema?: boolean; google_analytics_id?: string; search_console_code?: string; schema_article?: boolean; schema_logo?: string; schema_same_as?: string[]; schema_brand?: string };
   pages: Row[];
   entities?: { type: "product" | "category"; slug: string; en: { title: string | null; description: string | null }; de: { title: string | null; description: string | null }; keywords: string | null; noindex: boolean }[];
 };
@@ -75,19 +75,23 @@ export async function entityMeta(type: "product" | "category", slug: string, loc
 }
 
 /** Structured data (schema.org) for search engines. Null when the admin SEO feed is not available. */
-export async function schemaData(kind: "org" | "product", data: Record<string, unknown> = {}): Promise<object | null> {
+export async function schemaData(kind: "org" | "product" | "article", data: Record<string, unknown> = {}): Promise<object | null> {
   const seo = await getSeo();
   if (!seo || seo.settings.schema === false || !seo.settings.site_url) return null;
   const site = seo.settings.site_url.replace(/\/$/, "");
   const abs = (u: unknown) => (typeof u === "string" && u.startsWith("/") ? site + u : u);
   if (kind === "org") {
-    return { "@context": "https://schema.org", "@type": "Organization", name: seo.settings.site_name, url: site, ...(data.email ? { email: data.email } : {}), ...(data.phone ? { telephone: data.phone } : {}), ...(data.address ? { address: data.address } : {}) };
+    return { "@context": "https://schema.org", "@type": "Organization", name: seo.settings.site_name, url: site, ...(seo.settings.schema_logo ? { logo: abs(seo.settings.schema_logo) } : {}), ...(seo.settings.schema_same_as?.length ? { sameAs: seo.settings.schema_same_as } : {}), ...(data.email ? { email: data.email } : {}), ...(data.phone ? { telephone: data.phone } : {}), ...(data.address ? { address: data.address } : {}) };
+  }
+  if (kind === "article") {
+    if (seo.settings.schema_article === false) return null;
+    return { "@context": "https://schema.org", "@type": "Article", headline: data.headline, ...(data.datePublished ? { datePublished: data.datePublished } : {}), ...(data.image ? { image: abs(data.image) } : {}), url: abs(data.url), mainEntityOfPage: abs(data.url), publisher: { "@type": "Organization", name: seo.settings.site_name, ...(seo.settings.schema_logo ? { logo: { "@type": "ImageObject", url: abs(seo.settings.schema_logo) } } : {}) } };
   }
   const crumbs = (data.crumbs as { name: string; url: string }[] | undefined) ?? [];
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Product", name: data.name, description: data.description, sku: data.sku, category: data.category, image: (data.images as string[] | undefined)?.slice(0, 4).map(abs), brand: { "@type": "Brand", name: seo.settings.site_name }, url: abs(data.url) },
+      { "@type": "Product", name: data.name, description: data.description, sku: data.sku, category: data.category, image: (data.images as string[] | undefined)?.slice(0, 4).map(abs), brand: { "@type": "Brand", name: seo.settings.schema_brand || seo.settings.site_name }, url: abs(data.url) },
       { "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.url) })) },
     ],
   };

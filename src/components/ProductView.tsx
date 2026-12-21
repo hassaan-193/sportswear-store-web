@@ -16,6 +16,8 @@ export function ProductView({ p, options }: { p: ProductFull; options?: ProductO
   const { locale } = useUI();
   const [shown, setShown] = useState(0);
   const [qty, setQty] = useState(1);
+  const [size, setSize] = useState<string | undefined>();
+  const [colour, setColour] = useState<string | undefined>();
   const inQuote = useQuote().some((i) => i.id === p.id);
   const act = useActions();
 
@@ -53,7 +55,9 @@ export function ProductView({ p, options }: { p: ProductFull; options?: ProductO
             <span className="field-label">{locale === "de" ? "Größen" : "Sizes"}</span>
             <ul>
               {options.sizes.map((s) => (
-                <li key={s}>{s}</li>
+                <li key={s}>
+                  <button type="button" className={size === s ? "on" : ""} aria-pressed={size === s} onClick={() => setSize(size === s ? undefined : s)}>{s}</button>
+                </li>
               ))}
             </ul>
           </div>
@@ -64,8 +68,10 @@ export function ProductView({ p, options }: { p: ProductFull; options?: ProductO
             <ul>
               {options.colours.map((c) => (
                 <li key={c.hex} className="has-dot">
-                  <i style={{ background: c.hex }} aria-hidden="true" />
-                  {c.name}
+                  <button type="button" className={colour === c.name ? "on" : ""} aria-pressed={colour === c.name} onClick={() => setColour(colour === c.name ? undefined : c.name)}>
+                    <i style={{ background: c.hex }} aria-hidden="true" />
+                    {c.name}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -80,7 +86,7 @@ export function ProductView({ p, options }: { p: ProductFull; options?: ProductO
         </div>
 
         <div className="row gap wrap-row">
-          <button className="btn" onClick={() => act.quote(p.id, qty)}>
+          <button className="btn" onClick={() => act.quote(p.id, qty, { size, colour })}>
             <Plus /> {inQuote ? t(locale, "inQuote") : t(locale, "addToQuote")}
           </button>
           <HeartButton id={p.id} />

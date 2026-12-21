@@ -5,7 +5,11 @@ import { useSyncExternalStore } from "react";
 /* Favorites and quote list live in localStorage (30 items max each) and stay in
    sync across tabs through the "storage" event. */
 
-export type QuoteItem = { id: number; qty: number };
+export type QuoteItem = { id: number; qty: number; size?: string; colour?: string };
+export type Variant = { size?: string; colour?: string };
+/** The same product in another size or colour is a separate quote line. */
+const same = (i: QuoteItem, id: number, v?: Variant) => i.id === id && (i.size ?? "") === (v?.size ?? "") && (i.colour ?? "") === (v?.colour ?? "");
+const clean = (s?: string) => (s ?? "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40) || undefined;
 export const MAX_ITEMS = 30;
 const SAVED = "sw.saved";
 const QUOTE = "sw.quote";
@@ -68,25 +72,25 @@ export function toggleSaved(id: number): boolean | null {
   return true;
 }
 
-export function addToQuote(id: number, qty = 1): "added" | "updated" | "full" {
+export function addToQuote(id: number, qty = 1, variant?: Variant): "added" | "updated" | "full" {
   const list = snapshot<QuoteItem[]>(QUOTE, EMPTY_QUOTE);
-  const found = list.find((i) => i.id === id);
-  if (found) {
-    write(QUOTE, list.map((i) => (i.id === id ? { id, qty: clampQty(i.qty + qty) } : i)));
+  const v: Variant = { size: clean(variant?.size), colour: clean(variant?.colour) };
+  if (list.some((i) => same(i, id, v))) {
+    write(QUOTE, list.map((i) => (same(i, id, v) ? { ...i, qty: clampQty(i.qty + qty) } : i)));
     return "updated";
   }
   if (list.length >= MAX_ITEMS) return "full";
-  write(QUOTE, [...list, { id, qty: clampQty(qty) }]);
+  write(QUOTE, [...list, { id, qty: clampQty(qty), ...(v.size ? { size: v.size } : {}), ...(v.colour ? { colour: v.colour } : {}) }]);
   return "added";
 }
 
-export function setQty(id: number, qty: number) {
+export function setQty(id: number, qty: number, variant?: Variant) {
   const list = snapshot<QuoteItem[]>(QUOTE, EMPTY_QUOTE);
-  write(QUOTE, list.map((i) => (i.id === id ? { id, qty: clampQty(qty) } : i)));
+  write(QUOTE, list.map((i) => (same(i, id, variant) ? { ...i, qty: clampQty(qty) } : i)));
 }
 
-export function removeFromQuote(id: number) {
-  write(QUOTE, snapshot<QuoteItem[]>(QUOTE, EMPTY_QUOTE).filter((i) => i.id !== id));
+export function removeFromQuote(id: number, variant?: Variant) {
+  write(QUOTE, snapshot<QuoteItem[]>(QUOTE, EMPTY_QUOTE).filter((i) => !same(i, id, variant)));
 }
 
 export const clearQuote = () => write(QUOTE, []);

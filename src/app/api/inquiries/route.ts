@@ -13,11 +13,13 @@ const text = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.g
 /** The "Quote list" lines for the products the customer added. */
 function itemsText(fd: FormData, locale: Locale): string {
   try {
-    const parsed = JSON.parse(text(fd, "items") || "[]") as { id?: number; qty?: number }[];
+    const parsed = JSON.parse(text(fd, "items") || "[]") as { id?: number; qty?: number; size?: unknown; colour?: unknown }[];
     return (Array.isArray(parsed) ? parsed.slice(0, 30) : [])
       .map((i) => {
         const hit = handle(`/selection?ids=${Number(i.id) || 0}`, locale).body as { name: string }[];
-        return `- ${hit[0]?.name ?? `Product #${Number(i.id) || "?"}`} × ${Math.max(1, Math.min(1000000, Number(i.qty) || 1))}`;
+        const tag = (v: unknown) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 40) : "");
+        const opts = [tag(i.size) && `size ${tag(i.size)}`, tag(i.colour) && `colour ${tag(i.colour)}`].filter(Boolean).join(", ");
+        return `- ${hit[0]?.name ?? `Product #${Number(i.id) || "?"}`}${opts ? ` (${opts})` : ""} × ${Math.max(1, Math.min(1000000, Number(i.qty) || 1))}`;
       })
       .join("\n");
   } catch {

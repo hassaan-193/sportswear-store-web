@@ -2,14 +2,14 @@
 
 import { useUI } from "./ui";
 import { t } from "@/lib/i18n";
-import { addToQuote, toggleSaved } from "@/lib/store";
+import { addToQuote, toggleSaved, type Variant } from "@/lib/store";
 
 /** Quote / favorite actions that also raise the toast, shared by cards, quick view and the product page. */
 export function useActions() {
   const { locale, toast } = useUI();
   return {
-    quote(id: number, qty = 1) {
-      const r = addToQuote(id, qty);
+    quote(id: number, qty = 1, variant?: Variant) {
+      const r = addToQuote(id, qty, variant);
       toast(t(locale, r === "full" ? "quoteFull" : r === "added" ? "addedQuote" : "updatedQuote"));
     },
     save(id: number) {

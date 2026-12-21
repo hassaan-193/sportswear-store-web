@@ -1358,3 +1358,10 @@ img, video, canvas, svg { max-width: 100%; }
 .pv-opt ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .pv-opt li { border: 1px solid var(--line, rgba(127, 127, 127, 0.35)); border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; }
 .pv-opt li i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(127, 127, 127, 0.4); display: inline-block; }
+
+/* Size and colour choices on the product page: the pills are buttons now. */
+.pv-opt li { border: 0; padding: 0; }
+.pv-opt li button { border: 1px solid var(--line, rgba(127, 127, 127, 0.35)); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; background: transparent; color: inherit; cursor: pointer; }
+.pv-opt li button:hover { border-color: currentColor; }
+.pv-opt li button.on { border-color: var(--accent, #2563eb); box-shadow: 0 0 0 1px var(--accent, #2563eb); font-weight: 600; }
+.pv-opt li button:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }

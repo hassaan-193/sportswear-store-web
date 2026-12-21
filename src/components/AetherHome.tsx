@@ -43,12 +43,12 @@ const FILLER: Home["usps"] = [
 ];
 
 /** Four stats in one consistent style: API numbers first (zeros skipped), then placeholders. Digits roll up on scroll. */
-export function Stats({ usps }: { usps: Home["usps"] }) {
-  const real = usps.filter((u) => u.value > 0);
+export function Stats({ usps, exact }: { usps: Home["usps"]; exact?: boolean }) {
+  const real = usps.filter((u) => u.value > 0 || exact);
   const labels = new Set(real.map((u) => u.label.toLowerCase()));
-  const items = [...real, ...FILLER.filter((f) => !labels.has(f.label.toLowerCase()))].slice(0, 4);
+  const items = exact ? real : [...real, ...FILLER.filter((f) => !labels.has(f.label.toLowerCase()))].slice(0, 4);
   // Selling points without a figure ("No minimum order", "Direct shipping"...) are not stats, so they get their own ticked row.
-  const points = usps.filter((u) => u.value <= 0);
+  const points = exact ? [] : usps.filter((u) => u.value <= 0);
   return (
     <div className="a-band">
      <div className="a-panel">
@@ -81,12 +81,12 @@ export function Stats({ usps }: { usps: Home["usps"] }) {
 }
 
 /** Image on the left, copy on the right, small second image underneath. */
-export function Feature({ locale }: { locale: Locale }) {
+export function Feature({ locale, title, text }: { locale: Locale; title?: string; text?: string }) {
   return (
     <section className="a-section a-feature">
       <div className="a-feature-copy">
-        <h2>{t(locale, "manufacturingHeading")}</h2>
-        <p>{t(locale, "manufacturingText")}</p>
+        <h2>{title || t(locale, "manufacturingHeading")}</h2>
+        <p>{text || t(locale, "manufacturingText")}</p>
         <div className="a-feature-links">
           <Cta href={hrefFor(locale, "/manufacturing")}>{t(locale, "viewAll")}</Cta>
           <TextLink href={hrefFor(locale, "/about-us")}>{t(locale, "about")}</TextLink>
@@ -99,8 +99,8 @@ export function Feature({ locale }: { locale: Locale }) {
   );
 }
 
-export function Favorites({ locale, items }: { locale: Locale; items: Card[] }) {
-  return <CatalogueCarousel locale={locale} items={items} title={t(locale, "catalogueHeading").replace(/\.$/, "")} />;
+export function Favorites({ locale, items, title }: { locale: Locale; items: Card[]; title?: string }) {
+  return <CatalogueCarousel locale={locale} items={items} title={(title || t(locale, "catalogueHeading")).replace(/\.$/, "")} />;
 }
 
 /** Featured products as a 3D depth carousel. */

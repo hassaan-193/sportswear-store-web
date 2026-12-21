@@ -21,6 +21,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const picked = site?.collections?.find((c) => c.on_home);
   const favs = picked ? cardsByCode(picked.codes, locale) : [];
 
+  const hl = site?.home;
+  const show = (k: string) => !hl?.hidden?.includes(k);
+  const de = locale === "de";
+  const customStats = hl?.stats?.length ? hl.stats.map((s, i) => ({ key: `c${i}`, value: s.value, suffix: s.suffix, label: de ? s.de : s.en })) : null;
   const org = jsonLd(await schemaData("org", { email: home.contact?.email, phone: home.contact?.phones?.[0], address: home.contact?.address }));
 
   return (
@@ -28,15 +32,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {org ? <script type="application/ld+json" dangerouslySetInnerHTML={org} /> : null}
       <AetherHero ranges={cats.data} />
       <Marquee items={cats.data.map((r) => ({ name: r.name, href: hrefFor(locale, `/category/${r.slug}`) }))} />
-      <Stats usps={home.usps} />
-      <RangeSection locale={locale} ranges={cats.data} />
-      <Favorites locale={locale} items={favs.length >= 3 ? favs : home.featured} />
-      <Showcase locale={locale} items={home.featured.length >= 7 ? home.featured.slice(4) : home.featured} />
-      <Resources locale={locale} />
-      <Feature locale={locale} />
+      {show("stats") ? <Stats usps={customStats ?? home.usps} exact={!!customStats} /> : null}
+      {show("range") ? <RangeSection locale={locale} ranges={cats.data} /> : null}
+      {show("favourites") ? <Favorites locale={locale} items={favs.length >= 3 ? favs : home.featured} title={de ? hl?.favourites?.title_de || hl?.favourites?.title_en : hl?.favourites?.title_en} /> : null}
+      {show("favourites") ? <Showcase locale={locale} items={home.featured.length >= 7 ? home.featured.slice(4) : home.featured} /> : null}
+      {show("resources") ? <Resources locale={locale} /> : null}
+      {show("feature") ? <Feature locale={locale} title={de ? hl?.feature?.title_de || hl?.feature?.title_en : hl?.feature?.title_en} text={de ? hl?.feature?.text_de || hl?.feature?.text_en : hl?.feature?.text_en} /> : null}
       <Banner locale={locale} override={site?.banner ?? null} />
       <Testimonials locale={locale} items={site?.testimonials ?? []} />
-      <Journal locale={locale} />
+      {show("journal") ? <Journal locale={locale} /> : null}
     </>
   );
 }
