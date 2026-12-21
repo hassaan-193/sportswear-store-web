@@ -7,6 +7,7 @@ import { ProductView } from "@/components/ProductView";
 import { hrefFor, isLocale, t } from "@/lib/i18n";
 import { entityMeta, jsonLd, schemaData, seoHidden } from "@/lib/seo";
 import type { ProductFull } from "@/lib/types";
+import { getContent } from "@/lib/content";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ProductPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const p = await api<ProductFull>(`/products/${slug}`, locale);
+  const [p, site] = await Promise.all([api<ProductFull>(`/products/${slug}`, locale), getContent()]);
 
   const crumbs = [
     { href: hrefFor(locale), label: t(locale, "home") },
@@ -44,7 +45,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     <div className="wrap section">
       {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={ld} /> : null}
       <Crumbs items={crumbs} />
-      <ProductView p={p} />
+      <ProductView p={p} options={site?.options?.[String(p.code)]} />
       {p.related.length > 0 && (
         <section className="section">
           <h2 className="h2 reveal">{t(locale, "related")}</h2>

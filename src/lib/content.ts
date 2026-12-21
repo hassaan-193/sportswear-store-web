@@ -13,6 +13,7 @@ export type SiteContent = {
   collections?: { slug: string; on_home: boolean; codes: string[]; en: { name: string; intro: string | null }; de: { name: string; intro: string | null } }[];
   menus?: MenuItem[];
   offers?: { en: string; de: string }[];
+  options?: Record<string, { sizes: string[]; colours: { name: string; hex: string }[] }>;
 };
 export type BannerLoc = { title: string; text: string | null; b1: string | null; b2: string | null };
 export type MenuItem = { where: "header" | "footer"; url: string; new_tab: boolean; en: string; de: string };

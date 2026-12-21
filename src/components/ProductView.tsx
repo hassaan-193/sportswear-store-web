@@ -10,7 +10,9 @@ import { Minus, Plus, Share } from "./Icons";
 import { useUI } from "./ui";
 import { useActions } from "./actions";
 
-export function ProductView({ p }: { p: ProductFull }) {
+export type ProductOptions = { sizes: string[]; colours: { name: string; hex: string }[] };
+
+export function ProductView({ p, options }: { p: ProductFull; options?: ProductOptions }) {
   const { locale } = useUI();
   const [shown, setShown] = useState(0);
   const [qty, setQty] = useState(1);
@@ -45,6 +47,30 @@ export function ProductView({ p }: { p: ProductFull }) {
         <p className="eyebrow">{p.category} · {t(locale, "code")} #{p.code}</p>
         <h1 className="h1">{p.name}</h1>
         <p className="lead">{p.intro}</p>
+
+        {options && options.sizes.length > 0 && (
+          <div className="pv-opt">
+            <span className="field-label">{locale === "de" ? "Größen" : "Sizes"}</span>
+            <ul>
+              {options.sizes.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {options && options.colours.length > 0 && (
+          <div className="pv-opt">
+            <span className="field-label">{locale === "de" ? "Farben" : "Colours"}</span>
+            <ul>
+              {options.colours.map((c) => (
+                <li key={c.hex} className="has-dot">
+                  <i style={{ background: c.hex }} aria-hidden="true" />
+                  {c.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <label className="field-label">{t(locale, "qty")}</label>
         <div className="stepper" role="group">

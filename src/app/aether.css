@@ -1352,3 +1352,9 @@ img, video, canvas, svg { max-width: 100%; }
 .a-stars { letter-spacing: 2px; font-size: 0.9rem; }
 .a-announce { text-align: center; font-size: 0.82rem; padding: 8px 14px; background: var(--ink); color: var(--paper); }
 @media (max-width: 900px) { .a-quotes { grid-template-columns: 1fr; } }
+
+/* Sizes and colours set in the admin; rendered only for products that have them. */
+.pv-opt { margin-top: 14px; }
+.pv-opt ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pv-opt li { border: 1px solid var(--line, rgba(127, 127, 127, 0.35)); border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; }
+.pv-opt li i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(127, 127, 127, 0.4); display: inline-block; }
