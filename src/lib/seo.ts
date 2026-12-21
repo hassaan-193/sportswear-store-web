@@ -3,7 +3,7 @@ import { LOCALES, isLocale } from "@/lib/i18n";
 
 type Row = { page_key: string; path: string; locale: string; title: string | null; description: string | null; keywords: string | null; og_image: string | null; canonical: string | null; noindex: boolean };
 export type Seo = {
-  settings: { site_name: string; title_suffix: string; default_description: string; default_og_image: string; allow_indexing: boolean; site_url: string; schema?: boolean };
+  settings: { site_name: string; title_suffix: string; default_description: string; default_og_image: string; allow_indexing: boolean; site_url: string; schema?: boolean; google_analytics_id?: string; search_console_code?: string };
   pages: Row[];
   entities?: { type: "product" | "category"; slug: string; en: { title: string | null; description: string | null }; de: { title: string | null; description: string | null }; keywords: string | null; noindex: boolean }[];
 };
