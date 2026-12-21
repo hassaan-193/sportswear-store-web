@@ -161,7 +161,20 @@ function CatalogueMenu({ cats, locale }: { cats: Cat[]; locale: Locale }) {
   );
 }
 
-export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
+export type MenuLink = { url: string; label: string; new_tab: boolean };
+
+/** A link added in the admin menus. External addresses open as plain links; paths get the language prefix. */
+function MenuLinkItem({ m, locale, onClick }: { m: MenuLink; locale: Locale; onClick?: () => void }) {
+  const ext = /^https?:\/\//.test(m.url);
+  const tab = m.new_tab ? { target: "_blank", rel: "noopener noreferrer" } : {};
+  return ext ? (
+    <a href={m.url} {...tab} onClick={onClick}>{m.label}</a>
+  ) : (
+    <Link href={hrefFor(locale, m.url.replace(/^\/(en|de)(?=\/|$)/, ""))} {...tab} onClick={onClick}>{m.label}</Link>
+  );
+}
+
+export function Header({ brand, cats, menu = [] }: { brand: string; cats: Cat[]; menu?: MenuLink[] }) {
   const { locale, panel, setPanel } = useUI();
   const path = usePathname() || "";
   const saved = useSaved().length;
@@ -217,6 +230,9 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
             <CatalogueMenu cats={cats} locale={locale} />
             <Link href={hrefFor(locale, "/manufacturing")}>{t(locale, "manufacturing")}</Link>
             <Link href={hrefFor(locale, "/about-us")}>{t(locale, "about")}</Link>
+            {menu.map((m) => (
+              <MenuLinkItem key={m.url + m.label} m={m} locale={locale} />
+            ))}
             <div className="nav-item res-item">
               <Link href={hrefFor(locale, "/samples")}>{t(locale, "resourcesNav")} <Caret /></Link>
               <div className="nav-menu">
@@ -287,6 +303,9 @@ export function Header({ brand, cats }: { brand: string; cats: Cat[] }) {
                 )}
               </Fragment>
             ))}
+            {menu.map((m) => (
+              <MenuLinkItem key={m.url + m.label} m={m} locale={locale} onClick={() => setPanel(null)} />
+            ))}
           </div>
         )}
       </header>
@@ -344,7 +363,7 @@ const DOCS = [
   { key: "docGpsr", href: "/documents/gpsr.html", logo: "/img/credentials/gpsr.png" },
 ] as const;
 
-export type FooterExtra = { links: { href: string; label: string }[]; social: { label: string; url: string }[]; note: string; hours: string };
+export type FooterExtra = { menu?: MenuLink[]; links: { href: string; label: string }[]; social: { label: string; url: string }[]; note: string; hours: string };
 
 export function Footer({ brand, contact, cats, extra }: { brand: string; contact: Contact; cats: Cat[]; extra?: FooterExtra }) {
   const { locale } = useUI();
@@ -424,6 +443,9 @@ export function Footer({ brand, contact, cats, extra }: { brand: string; contact
             <ul>
               {company.map(([p, label]) => (
                 <li key={p}><Link href={hrefFor(locale, p)}>{label}</Link></li>
+              ))}
+              {(extra?.menu ?? []).map((m) => (
+                <li key={m.url + m.label}><MenuLinkItem m={m} locale={locale} /></li>
               ))}
             </ul>
           </nav>

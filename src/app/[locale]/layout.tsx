@@ -30,12 +30,16 @@ export default async function LocaleLayout({
     social: Object.entries(site?.social ?? {}).map(([label, url]) => ({ label, url })),
     note: site?.footer_note?.[locale] ?? "",
     hours: site?.contact.hours ?? "",
+    menu: (site?.menus ?? []).filter((m) => m.where === "footer").map((m) => ({ url: m.url, new_tab: m.new_tab, label: locale === "de" ? m.de : m.en })),
   };
+  const headerMenu = (site?.menus ?? []).filter((m) => m.where === "header").map((m) => ({ url: m.url, new_tab: m.new_tab, label: locale === "de" ? m.de : m.en }));
+  const offer = site?.offers?.[0] ? (locale === "de" ? site.offers[0].de : site.offers[0].en) : "";
 
   return (
     <UIProvider locale={locale}>
       <div id="top" />
-      <Header brand={BRAND} cats={cats.data} />
+      {offer ? <div className="a-announce" role="status">{offer}</div> : null}
+      <Header brand={BRAND} cats={cats.data} menu={headerMenu} />
       <main id="main">{children}</main>
       <Footer brand={BRAND} contact={contact} cats={cats.data} extra={extra} />
       <Floating contact={contact} />

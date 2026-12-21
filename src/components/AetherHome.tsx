@@ -9,6 +9,7 @@ import { StatNumber } from "./StatNumber";
 import { RangeMenu } from "./RangeMenu";
 import { ProductDepth } from "./ProductDepth";
 import { HangingTag } from "./HangingTag";
+import type { SiteContent } from "@/lib/content";
 
 /** Underlined-rule section heading used by every home section. */
 function Head({ children, aside }: { children: string; aside?: ReactNode }) {
@@ -116,27 +117,62 @@ export function Showcase({ locale, items }: { locale: Locale; items: Card[] }) {
   );
 }
 
-export function Banner({ locale }: { locale: Locale }) {
+export function Banner({ locale, override }: { locale: Locale; override?: SiteContent["banner"] }) {
+  const o = override ? (locale === "de" ? override.de : override.en) : null;
+  const custom = o
+    ? ([[o.b1, override!.u1], [o.b2, override!.u2]] as const).filter(([label, url]) => label && url).map(([label, url]) => ({ label: label as string, url: url as string }))
+    : [];
+  const go = (u: string) => (/^https?:\/\//.test(u) ? u : hrefFor(locale, u.replace(/^\/(en|de)(?=\/|$)/, "")));
   return (
     <section className="a-banner">
       <div className="a-banner-bg">
-        <Photo src="/img/home/about.webp" alt="" sizes="100vw" />
+        {override?.image ? <img src={override.image} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} /> : <Photo src="/img/home/about.webp" alt="" sizes="100vw" />}
       </div>
       <HangingTag />
       <div className="a-hero-in">
         <div className="a-rule">
-          <h2>{t(locale, "freeDesign")}</h2>
-          <p>{t(locale, "freeDesignText")}</p>
+          <h2>{o?.title ?? t(locale, "freeDesign")}</h2>
+          <p>{o ? (o.text ?? "") : t(locale, "freeDesignText")}</p>
           <ul className="a-stack">
-            <li>
-              <Cta light href={hrefFor(locale, "/contact-us#inquiry")}>{t(locale, "contact")}</Cta>
-            </li>
-            <li>
-              <Cta light href={hrefFor(locale, "/products")}>{t(locale, "allProducts")}</Cta>
-            </li>
+            {custom.length ? (
+              custom.map((b) => (
+                <li key={b.url + b.label}>
+                  <Cta light href={go(b.url)}>{b.label}</Cta>
+                </li>
+              ))
+            ) : (
+              <>
+                <li>
+                  <Cta light href={hrefFor(locale, "/contact-us#inquiry")}>{t(locale, "contact")}</Cta>
+                </li>
+                <li>
+                  <Cta light href={hrefFor(locale, "/products")}>{t(locale, "allProducts")}</Cta>
+                </li>
+              </>
+            )}
           </ul>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** Customer quotes managed in the admin. Renders nothing until at least one is active. */
+export function Testimonials({ locale, items }: { locale: Locale; items: NonNullable<SiteContent["testimonials"]> }) {
+  if (!items.length) return null;
+  return (
+    <section className="a-section">
+      <Head>{locale === "de" ? "Kundenstimmen" : "What buyers say"}</Head>
+      <ul className="a-quotes">
+        {items.slice(0, 6).map((q) => (
+          <li key={q.name + q.en}>
+            <span className="a-stars" aria-label={`${q.rating} / 5`}>{"★".repeat(q.rating)}{"☆".repeat(5 - q.rating)}</span>
+            <blockquote>{locale === "de" ? q.de : q.en}</blockquote>
+            <b>{q.name}</b>
+            {q.role ? <small>{q.role}</small> : null}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -1,11 +1,13 @@
 import { api } from "@/lib/api";
 import { hrefFor, isLocale } from "@/lib/i18n";
 import type { Cat, Home } from "@/lib/types";
-import { Banner, Favorites, Feature, Journal, RangeSection, Resources, Showcase, Stats } from "@/components/AetherHome";
+import { Banner, Testimonials, Favorites, Feature, Journal, RangeSection, Resources, Showcase, Stats } from "@/components/AetherHome";
 import { AetherHero } from "@/components/HeroRange";
 import { Marquee } from "@/components/Marquee";
 import { notFound } from "next/navigation";
 import { seoMeta } from "@/lib/seo";
+import { getContent } from "@/lib/content";
+import { cardsByCode } from "@/lib/data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return seoMeta("home", (await params).locale);
@@ -14,7 +16,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [home, cats] = await Promise.all([api<Home>("/home", locale), api<{ data: Cat[] }>("/categories", locale)]);
+  const [home, cats, site] = await Promise.all([api<Home>("/home", locale), api<{ data: Cat[] }>("/categories", locale), getContent()]);
+  // Admin-picked collection for the Favourites row; with none set the built-in row stays.
+  const picked = site?.collections?.find((c) => c.on_home);
+  const favs = picked ? cardsByCode(picked.codes, locale) : [];
 
   return (
     <>
@@ -22,11 +27,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Marquee items={cats.data.map((r) => ({ name: r.name, href: hrefFor(locale, `/category/${r.slug}`) }))} />
       <Stats usps={home.usps} />
       <RangeSection locale={locale} ranges={cats.data} />
-      <Favorites locale={locale} items={home.featured} />
+      <Favorites locale={locale} items={favs.length >= 3 ? favs : home.featured} />
       <Showcase locale={locale} items={home.featured.length >= 7 ? home.featured.slice(4) : home.featured} />
       <Resources locale={locale} />
       <Feature locale={locale} />
-      <Banner locale={locale} />
+      <Banner locale={locale} override={site?.banner ?? null} />
+      <Testimonials locale={locale} items={site?.testimonials ?? []} />
       <Journal locale={locale} />
     </>
   );

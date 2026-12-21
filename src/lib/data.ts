@@ -88,3 +88,9 @@ export function handle(path: string, locale: Locale): Result {
 
   return missing;
 }
+
+/** Catalogue cards for the given product codes, in the order given. Unknown codes are skipped. */
+export function cardsByCode(codes: string[], locale: Locale): Card[] {
+  const s = STORE[locale] ?? STORE.en;
+  return codes.map((c) => s.products.find((p) => String(p.code) === c)).filter((p): p is Card => !!p);
+}

@@ -1343,3 +1343,12 @@ img, video, canvas, svg { max-width: 100%; }
 .inquiry .captcha-img { flex-wrap: nowrap; gap: 8px; }
 .inquiry .captcha-img .btn { height: 38px; min-width: 0; padding: 0 14px; font-size: 11px; white-space: nowrap; }
 @media (max-width: 700px) { .inquiry .captcha-img { flex-wrap: wrap; } }
+
+/* Admin-managed sections: quotes strip and offer bar. Only rendered when the admin has content. */
+.a-quotes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; }
+.a-quotes li { border-top: 1px solid var(--ink); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.a-quotes blockquote { margin: 0; font-size: 1.05rem; line-height: 1.5; }
+.a-quotes small { color: var(--muted, #6b7280); }
+.a-stars { letter-spacing: 2px; font-size: 0.9rem; }
+.a-announce { text-align: center; font-size: 0.82rem; padding: 8px 14px; background: var(--ink); color: var(--paper); }
+@media (max-width: 900px) { .a-quotes { grid-template-columns: 1fr; } }

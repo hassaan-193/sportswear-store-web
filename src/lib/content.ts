@@ -8,7 +8,14 @@ export type SiteContent = {
   pages: { slug: string; in_footer: boolean; en: Loc; de: Loc }[];
   posts: { slug: string; date: string | null; cover: string | null; en: Loc; de: Loc }[];
   catalogues: { key: string; file: string; en: string; de: string }[];
+  banner?: { image: string | null; en: BannerLoc; de: BannerLoc; u1: string | null; u2: string | null } | null;
+  testimonials?: { name: string; role: string; rating: number; en: string; de: string }[];
+  collections?: { slug: string; on_home: boolean; codes: string[]; en: { name: string; intro: string | null }; de: { name: string; intro: string | null } }[];
+  menus?: MenuItem[];
+  offers?: { en: string; de: string }[];
 };
+export type BannerLoc = { title: string; text: string | null; b1: string | null; b2: string | null };
+export type MenuItem = { where: "header" | "footer"; url: string; new_tab: boolean; en: string; de: string };
 
 /** Website content managed in the Laravel admin. Null when the admin is not configured or down, so the site shows its built-in content unchanged. */
 export async function getContent(): Promise<SiteContent | null> {
