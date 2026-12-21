@@ -5,7 +5,7 @@ import { Banner, Testimonials, Favorites, Feature, Journal, RangeSection, Resour
 import { AetherHero } from "@/components/HeroRange";
 import { Marquee } from "@/components/Marquee";
 import { notFound } from "next/navigation";
-import { seoMeta } from "@/lib/seo";
+import { jsonLd, schemaData, seoMeta } from "@/lib/seo";
 import { getContent } from "@/lib/content";
 import { cardsByCode } from "@/lib/data";
 
@@ -21,8 +21,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const picked = site?.collections?.find((c) => c.on_home);
   const favs = picked ? cardsByCode(picked.codes, locale) : [];
 
+  const org = jsonLd(await schemaData("org", { email: home.contact?.email, phone: home.contact?.phones?.[0], address: home.contact?.address }));
+
   return (
     <>
+      {org ? <script type="application/ld+json" dangerouslySetInnerHTML={org} /> : null}
       <AetherHero ranges={cats.data} />
       <Marquee items={cats.data.map((r) => ({ name: r.name, href: hrefFor(locale, `/category/${r.slug}`) }))} />
       <Stats usps={home.usps} />

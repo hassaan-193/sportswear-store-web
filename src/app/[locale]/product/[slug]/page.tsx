@@ -5,14 +5,14 @@ import { Crumbs } from "@/components/CatalogView";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductView } from "@/components/ProductView";
 import { hrefFor, isLocale, t } from "@/lib/i18n";
-import { seoHidden } from "@/lib/seo";
+import { entityMeta, jsonLd, schemaData, seoHidden } from "@/lib/seo";
 import type { ProductFull } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
   const p = await api<ProductFull>(`/products/${slug}`, locale);
-  return { title: p.name, description: p.intro, ...(await seoHidden()) };
+  return { title: p.name, description: p.intro, ...(await seoHidden()), ...(await entityMeta("product", slug, locale, `/product/${slug}`)) };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -28,8 +28,21 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     { label: p.name },
   ];
 
+  const ld = jsonLd(
+    await schemaData("product", {
+      name: p.name,
+      description: p.intro,
+      sku: String(p.code),
+      category: p.category,
+      images: p.images,
+      url: `/${locale}/product/${slug}`,
+      crumbs: crumbs.map((c, i) => ({ name: c.label, url: "href" in c && c.href ? c.href : `/${locale}/product/${slug}` })),
+    }),
+  );
+
   return (
     <div className="wrap section">
+      {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={ld} /> : null}
       <Crumbs items={crumbs} />
       <ProductView p={p} />
       {p.related.length > 0 && (
